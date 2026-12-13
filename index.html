@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>החיטוב שלי</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -18,7 +18,8 @@
 :root{color-scheme:light;--bg:#EAF6FE;--card:#FFFFFF;--sky:#CDE9FB;--sky2:#E8F4FD;--ink:#111111;--mut:#4F6475;--line:#DCEBF6;--acc:#2A93DB;--p:#111111;--c:#4FA9E6;--f:#9ED2F3;--warn:#C4320A;--ok:#0F8A5F;--sh:0 1px 0 rgba(255,255,255,.9) inset,0 22px 44px -18px rgba(30,100,160,.38),0 6px 14px -8px rgba(30,100,160,.2);--d:'Varela Round',Rubik,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-html{height:100%}
+html{height:100%;touch-action:manipulation}
+*{touch-action:manipulation}
 body{margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(130% 55% at 85% 0%,#FFFFFF 0%,#E4F3FE 45%,#CFE7F8 100%) fixed var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;}
 .scr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:16px}
 button,input,select{font:inherit;color:inherit}
@@ -470,7 +471,7 @@ let pic=null;try{pic=(await idb.all()).find(x=>x.id==='x-profile')}catch(e){}
 const H=history(),ws=Object.values(H).filter(v=>+v.weight>0).sort((a,b)=>a.date<b.date?-1:1);const days=Object.values(H).filter(v=>v.items&&v.items.length).length;
 sheet('האזור האישי',`<div style="display:flex;align-items:center;gap:16px"><label class="ava" style="width:84px;height:84px;font-size:34px;cursor:pointer">${pic?`<img src="${pic.src}" alt="">`:esc((S.name||'ש')[0])}<input type="file" id="pp" accept="image/*" hidden></label><div><div style="font-family:var(--d);font-size:24px">${esc(S.name)}</div><div class="tiny">לחיצה על התמונה מחליפה אותה</div><div class="tiny" style="margin-top:4px">${days} ימים רשומים · ${sessions.length} אימונים${ws.length?' · משקל התחלה '+esc(ws[0].weight):''}</div></div></div>
 <h3 style="font-family:var(--d);font-weight:400;margin:18px 0 8px">היעדים שלי</h3><form class="fgrid" id="sf">${fl.map(([k,n,t])=>`<label>${n}<input id="s_${k}" type="${t||'number'}" ${t?'':'inputmode="numeric"'} value="${esc(S[k])}"></label>`).join('')}<button class="btn full">שמירת היעדים</button></form>
-<h3 style="font-family:var(--d);font-weight:400;margin:18px 0 6px">גיבוי</h3><p class="tiny" style="margin:0 0 8px">כל הנתונים נשמרים בטלפון. כדאי להוריד גיבוי פעם בשבוע.</p><div class="row"><button class="btn" id="bdl">הורדת גיבוי</button><label class="btn soft" style="display:grid;place-items:center;cursor:pointer">שחזור<input type="file" id="bup" accept="application/json,.json" hidden></label></div><p class="msg" id="bmsg"></p><p class="tiny" style="text-align:center">גרסה 5</p>`,()=>{
+<h3 style="font-family:var(--d);font-weight:400;margin:18px 0 6px">גיבוי</h3><p class="tiny" style="margin:0 0 8px">כל הנתונים נשמרים בטלפון. כדאי להוריד גיבוי פעם בשבוע.</p><div class="row"><button class="btn" id="bdl">הורדת גיבוי</button><label class="btn soft" style="display:grid;place-items:center;cursor:pointer">שחזור<input type="file" id="bup" accept="application/json,.json" hidden></label></div><p class="msg" id="bmsg"></p><p class="tiny" style="text-align:center">גרסה 6</p>`,()=>{
 $('pp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await idb.put({id:'x-profile',date:today(),pose:'פרופיל',src:await toImg(f,400)});await drawAva();close();$('openSet').click()}catch(err){}};
 $('sf').onsubmit=e=>{e.preventDefault();fl.forEach(([k,,t])=>{const v=$('s_'+k).value;S[k]=t?(v.trim()||DEF[k]):(+v>0?+v:DEF[k])});LS.set('settings',S);close();renderAll();drawAva()};
 $('bdl').onclick=backup;$('bup').onchange=restore})};
