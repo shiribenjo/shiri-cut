@@ -64,10 +64,14 @@ section[hidden],.card[hidden]{display:none}
 .strip button[aria-pressed=true] small{color:inherit;opacity:.75}
 .strip i{width:5px;height:5px;border-radius:50%;background:#79C0EE;margin:2px auto 0;visibility:hidden}
 .strip i.on{visibility:visible}
+.strip button:disabled{opacity:.4}
+.strip button.tod:not([aria-pressed=true]) b{color:var(--acc)}
+.wkn{min-width:34px;min-height:32px;margin:-8px 0;font-size:20px;line-height:1;color:var(--mut);border-radius:50%}
+.wkn:disabled{opacity:.25}
 </style>
 <div class="scr" id="scr">
 <header class="top"><div class="wrap">
-  <div class="hello"><div><div class="mut" id="dlabel">היום</div><h1 id="greet">היי שירי</h1></div><div style="display:flex;align-items:center;gap:8px"><span class="streak" id="streak" hidden></span><button class="ava" id="openSet" aria-label="האזור האישי">ש</button></div></div>
+  <div class="hello"><div><div class="mut" style="display:flex;align-items:center;gap:2px"><button class="wkn" id="wkPrev" aria-label="שבוע קודם">›</button><span id="dlabel">היום</span><button class="wkn" id="wkNext" aria-label="שבוע הבא">‹</button></div><h1 id="greet">היי שירי</h1></div><div style="display:flex;align-items:center;gap:8px"><span class="streak" id="streak" hidden></span><button class="ava" id="openSet" aria-label="האזור האישי">ש</button></div></div>
   <div class="strip" id="strip"></div>
 </div></header>
 
@@ -119,7 +123,7 @@ section[hidden],.card[hidden]{display:none}
   </div>
   <div class="card dark slim"><div class="wk"><div><div class="lbl">האימון של היום</div><div style="font-family:var(--d);font-size:18px" id="wkT"></div><div class="mut" style="font-size:13px" id="wkS"></div></div><button class="btn blue" id="wkGo">התחלה</button></div></div>
   <div class="card slim goal" id="goalC"><div class="gl" style="font-size:14px;color:var(--ink)"><span id="goalT">יעד משקל</span><b id="goalP" style="color:var(--acc);font-weight:500"></b></div><svg viewBox="0 0 320 22" preserveAspectRatio="none" aria-hidden="true"><path id="gwDone" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/><path id="gwLeft" fill="none" stroke="var(--line2)" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 6"/></svg><div class="gl"><span id="goalS"></span><span id="goalN"></span><span id="goalG"></span></div></div>
-  <div class="card slim" id="nextC"><div class="nm"><div><span class="tiny" id="nextL">הארוחה הבאה</span><div style="font-family:var(--d);font-size:17px" id="nextN"></div><div class="tiny" id="nextK"></div></div><button class="plus" id="nextAdd" aria-label="הוספת הארוחה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
+  <div class="card slim" id="nextC"><div class="nm"><div style="min-width:0;flex:1"><span class="tiny" id="nextL">הארוחה הבאה</span><div style="font-family:var(--d);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="nextN"></div><div class="tiny" id="nextK"></div></div><button class="plus" id="nextAdd" aria-label="הוספת הארוחה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
 </section>
 
 <style>
@@ -382,11 +386,13 @@ let pct=0;if(start&&now&&start!==g)pct=Math.max(0,Math.min(1,(start-now)/(start-
 const cut=Math.round(320*pct);$('gwDone').setAttribute('d',cut>0?waveD(320-cut,320):'');$('gwLeft').setAttribute('d',waveD(0,320-cut));
 $('goalT').textContent='המטרה: '+g+' ק״ג';$('goalP').textContent=start&&now?Math.round(pct*100)+'% מהדרך':'';$('goalS').textContent=start?'התחלה '+r1(start):'עוד אין שקילה';$('goalN').textContent=now?'היום '+r1(now):'';$('goalG').textContent='יעד '+g}
 function streakDays(){const H=history();let d=today(),n=0;if(!(H[d]&&H[d].items&&H[d].items.length))d=addD(d,-1);while(H[d]&&H[d].items&&H[d].items.length){n++;d=addD(d,-1)}return n}
-function renderTop(){const sk=streakDays();$('streak').hidden=sk<2;$('streak').innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 2 3 4 0-3 0-5 0-7z"/></svg>'+sk+' ימים';renderGoal();const h=new Date().getHours();$('greet').textContent=(h<12?'בוקר טוב':h<18?'צהריים טובים':'ערב טוב')+', '+S.name;
+function renderTop(){if($('wkNext'))$('wkNext').disabled=addD(cur,-pd(cur).getDay())>=addD(today(),-pd(today()).getDay());const sk=streakDays();$('streak').hidden=sk<2;$('streak').innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 2 3 4 0-3 0-5 0-7z"/></svg>'+sk+' ימים';renderGoal();const h=new Date().getHours();$('greet').textContent=(h<12?'בוקר טוב':h<18?'צהריים טובים':'ערב טוב')+', '+S.name;
 $('dlabel').textContent=cur===today()?'היום · '+pd(cur).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'}):pd(cur).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
-const H=history();let h7=[];for(let i=6;i>=0;i--)h7.push(addD(today(),-i));
-$('strip').innerHTML=h7.map(d=>{const dd=pd(d);const has=H[d]&&H[d].items&&H[d].items.length;return `<button data-d="${d}" aria-pressed="${d===cur}"><small>${dd.toLocaleDateString('he-IL',{weekday:'narrow'})}</small><b>${dd.getDate()}</b><i class="${has?'on':''}"></i></button>`}).join('')}
-$('strip').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;cur=b.dataset.d;day=loadDay(cur);renderAll()};
+const H=history();const sun=addD(cur,-pd(cur).getDay());let h7=[];for(let i=0;i<7;i++)h7.push(addD(sun,i));
+$('strip').innerHTML=h7.map(d=>{const dd=pd(d);const has=H[d]&&H[d].items&&H[d].items.length;return `<button data-d="${d}" aria-pressed="${d===cur}"${d>today()?' disabled':''} class="${d===today()?'tod':''}"><small>${dd.toLocaleDateString('he-IL',{weekday:'narrow'})}</small><b>${dd.getDate()}</b><i class="${has?'on':''}"></i></button>`}).join('')}
+$('wkPrev').onclick=()=>{cur=addD(cur,-7);day=loadDay(cur);renderAll()};
+$('wkNext').onclick=()=>{let d=addD(cur,7);if(d>today())d=today();cur=d;day=loadDay(cur);renderAll()};
+$('strip').onclick=e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled)return;cur=b.dataset.d;day=loadDay(cur);renderAll()};
 
 /* ---------- home ---------- */
 function renderHome(){const t=tot(day.items),left=S.kcal-t.k;
@@ -597,7 +603,7 @@ const H=history(),ws=Object.values(H).filter(v=>+v.weight>0).sort((a,b)=>a.date<
 sheet('האזור האישי',`<div style="display:flex;align-items:center;gap:16px"><label class="ava" style="width:84px;height:84px;font-size:34px;cursor:pointer">${pic?`<img src="${pic.src}" alt="">`:esc((S.name||'ש')[0])}<input type="file" id="pp" accept="image/*" hidden></label><div><div style="font-family:var(--d);font-size:24px">${esc(S.name)}</div><div class="tiny">לחיצה על התמונה מחליפה אותה</div><div class="tiny" style="margin-top:4px">${days} ימים רשומים · ${sessions.length} אימונים${ws.length?' · משקל התחלה '+esc(ws[0].weight):''}</div></div></div>
 <h3 style="font-family:var(--d);font-weight:400;margin:18px 0 8px">מראה</h3><div class="themes"><button data-th="light" aria-pressed="${S.theme!=='deep'}"><span class="sw" style="background:linear-gradient(135deg,#FFFFFF,#CDE9FB)"></span>תכלת רך</button><button data-th="deep" aria-pressed="${S.theme==='deep'}"><span class="sw" style="background:radial-gradient(circle at 30% 20%,#145A7A,#061E30);box-shadow:inset 0 0 0 2px rgba(127,231,238,.5)"></span>עומק הים</button></div>
 <h3 style="font-family:var(--d);font-weight:400;margin:18px 0 8px">היעדים שלי</h3><form class="fgrid" id="sf">${fl.map(([k,n,t])=>`<label>${n}<input id="s_${k}" type="${t||'number'}" ${t?'':'inputmode="numeric"'} value="${esc(S[k])}"></label>`).join('')}<button class="btn full">שמירת היעדים</button></form>
-<h3 style="font-family:var(--d);font-weight:400;margin:18px 0 6px">גיבוי</h3><p class="tiny" style="margin:0 0 8px">כל הנתונים נשמרים בטלפון. כדאי להוריד גיבוי פעם בשבוע.</p><div class="row"><button class="btn" id="bdl">הורדת גיבוי</button><label class="btn soft" style="display:grid;place-items:center;cursor:pointer">שחזור<input type="file" id="bup" accept="application/json,.json" hidden></label></div><p class="msg" id="bmsg"></p><p class="tiny" style="text-align:center">גרסה 15</p>`,()=>{
+<h3 style="font-family:var(--d);font-weight:400;margin:18px 0 6px">גיבוי</h3><p class="tiny" style="margin:0 0 8px">כל הנתונים נשמרים בטלפון. כדאי להוריד גיבוי פעם בשבוע.</p><div class="row"><button class="btn" id="bdl">הורדת גיבוי</button><label class="btn soft" style="display:grid;place-items:center;cursor:pointer">שחזור<input type="file" id="bup" accept="application/json,.json" hidden></label></div><p class="msg" id="bmsg"></p><p class="tiny" style="text-align:center">גרסה 16</p>`,()=>{
 $('pp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await idb.put({id:'x-profile',date:today(),pose:'פרופיל',src:await toImg(f,400)});await drawAva();close();$('openSet').click()}catch(err){}};
 $('sf').onsubmit=e=>{e.preventDefault();fl.forEach(([k,,t])=>{const v=$('s_'+k).value;S[k]=t?(v.trim()||DEF[k]):(+v>0?+v:DEF[k])});LS.set('settings',S);close();renderAll();drawAva()};
 $('shB').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;LS.set('settings',S);applyTheme();$('shB').querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th===S.theme))});
