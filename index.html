@@ -13,46 +13,47 @@
 <meta name="apple-mobile-web-app-title" content="החיטוב שלי">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Varela+Round&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f9fd,#0c1620);--card:light-dark(#ffffff,#13212e);--sky:light-dark(#cde9fb,#1b4560);--sky2:light-dark(#e6f4fd,#16303f);--ink:light-dark(#111111,#f2f7fb);--mut:light-dark(#5b6b77,#9fb4c4);--line:light-dark(#dfeaf2,#223646);--acc:light-dark(#0b7cc0,#74c9f7);--p:light-dark(#111111,#f2f7fb);--c:light-dark(#3aa0dc,#74c9f7);--f:light-dark(#9cc9e6,#3e7fa6);--warn:light-dark(#c4320a,#ff8a70);--ok:light-dark(#0f8a5f,#5fd3a3)}
+:root{color-scheme:light;--bg:#EAF6FE;--card:#FFFFFF;--sky:#CDE9FB;--sky2:#E8F4FD;--ink:#111111;--mut:#4F6475;--line:#DCEBF6;--acc:#2A93DB;--p:#111111;--c:#4FA9E6;--f:#9ED2F3;--warn:#C4320A;--ok:#0F8A5F;--sh:0 1px 0 rgba(255,255,255,.9) inset,0 22px 44px -18px rgba(30,100,160,.38),0 6px 14px -8px rgba(30,100,160,.2);--d:'Varela Round',Rubik,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body{margin:0;background:radial-gradient(130% 55% at 85% 0%,#FFFFFF 0%,#E4F3FE 45%,#CFE7F8 100%) fixed var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 input,select{font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);min-height:46px;width:100%}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.btn{min-height:46px;border-radius:14px;padding:10px 18px;background:var(--ink);color:var(--bg);font-weight:500}
-.btn.soft{background:var(--sky2);color:var(--ink)}
+.btn{min-height:46px;border-radius:16px;padding:10px 18px;background:linear-gradient(150deg,#3A424C,#07090B);color:#fff;font-weight:500;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 18px -8px rgba(0,0,0,.5)}
+.btn.soft,.btn.blue{background:linear-gradient(180deg,#C6E8FF,#79C0EE);color:#111;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 8px 16px -6px rgba(79,169,230,.6)}
 .btn.wide{width:100%}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px}
-.card{background:var(--card);border-radius:22px;padding:16px;margin-top:12px;border:1px solid var(--line)}
+.card{background:linear-gradient(160deg,#FFFFFF 0%,#F4FAFF 100%);border-radius:26px;padding:16px;margin-top:14px;box-shadow:var(--sh)}
+.card h3,h1,h2{font-family:var(--d);font-weight:400}
 .card h3{margin:0 0 10px;font-size:17px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .mut{color:var(--mut);font-size:14px}
 .row{display:flex;gap:10px;align-items:center}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.bar{height:8px;background:var(--sky2);border-radius:8px;overflow:hidden}
-.bar i{display:block;height:100%;border-radius:8px;background:var(--ink);transition:width .5s}
+.bar{height:8px;background:#E3F1FB;border-radius:8px;overflow:hidden;box-shadow:inset 0 2px 3px rgba(30,100,160,.18)}
+.bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(180deg,#3A424C,#07090B);transition:width .5s}
 .lnk{color:var(--acc);font-weight:500;min-height:44px;display:inline-flex;align-items:center}
-section[hidden]{display:none}
+section[hidden],.card[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{background:var(--sky);padding:calc(14px + env(safe-area-inset-top)) 0 16px;border-radius:0 0 28px 28px}
+.top{padding:calc(18px + env(safe-area-inset-top)) 0 4px}
 .hello{display:flex;justify-content:space-between;align-items:center}
-.hello h1{font-size:28px;line-height:1.05;margin:0;font-weight:800}
-.gear{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.hello h1{font-size:28px;line-height:1.1;margin:2px 0 0}
+.gear{width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#FFFFFF,#E3F1FB);display:grid;place-items:center;box-shadow:6px 8px 16px rgba(30,100,160,.22),-4px -4px 10px rgba(255,255,255,.9)}
 .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
-.strip button{background:var(--card);border-radius:14px;padding:6px 0;text-align:center;min-height:58px;display:grid;line-height:1.2}
+.strip button{background:linear-gradient(180deg,#FFFFFF,#F1F8FE);border-radius:18px;padding:7px 0;text-align:center;min-height:60px;display:grid;line-height:1.2;box-shadow:inset 0 1px 0 #fff,0 8px 16px -8px rgba(30,100,160,.4)}
 .strip small{font-size:12px;color:var(--mut)}
-.strip b{font-size:17px}
-.strip button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.strip b{font-size:18px;font-family:var(--d);font-weight:400}
+.strip button[aria-pressed=true]{background:linear-gradient(150deg,#3A424C,#07090B);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 18px -6px rgba(0,0,0,.45)}
 .strip button[aria-pressed=true] small{color:inherit;opacity:.75}
-.strip i{width:5px;height:5px;border-radius:50%;background:var(--acc);margin:2px auto 0;visibility:hidden}
+.strip i{width:5px;height:5px;border-radius:50%;background:#79C0EE;margin:2px auto 0;visibility:hidden}
 .strip i.on{visibility:visible}
 </style>
 <header class="top"><div class="wrap">
@@ -63,36 +64,45 @@ section[hidden]{display:none}
 <main class="wrap">
 
 <style>
-.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
-.ring{width:148px;height:148px;position:relative}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.hero{display:flex;flex-direction:column;align-items:center;gap:16px}
+.ring{width:168px;height:168px;position:relative}
+.ring .disc{position:absolute;inset:23px;border-radius:50%;background:linear-gradient(145deg,#FFFFFF,#E2F0FA);box-shadow:8px 10px 20px rgba(30,100,160,.22),-6px -6px 14px rgba(255,255,255,.95)}
+.ring svg{position:relative;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 .ring circle{transition:stroke-dashoffset .6s}
 .ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.ring b{font-size:34px;line-height:1;font-weight:800}
-.macros{display:grid;gap:12px}
-.macros .t{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
-.eat{display:flex;justify-content:space-around;margin-top:14px;text-align:center;border-top:1px solid var(--line);padding-top:12px}
-.eat b{display:block;font-size:20px}
-.cups{display:flex;flex-wrap:wrap;gap:6px}
-.cups button{width:34px;height:42px;border-radius:8px 8px 12px 12px;border:2px solid var(--c);position:relative;overflow:hidden}
-.cups button.on::after{content:"";position:absolute;inset:auto 0 0 0;height:75%;background:var(--c);opacity:.8}
-.stepbig{font-size:26px;font-weight:800}
-.wk{display:flex;justify-content:space-between;align-items:center;gap:10px}
-@media(max-width:380px){.hero{grid-template-columns:1fr;justify-items:center}.macros{width:100%}}
+.ring b{font-family:var(--d);font-weight:400;font-size:44px;line-height:1;text-shadow:0 2px 0 #fff,0 6px 12px rgba(30,100,160,.25)}
+.macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.mt{background:#EEF7FE;border-radius:20px;padding:10px 8px;text-align:center;box-shadow:inset 0 3px 8px rgba(30,100,160,.16),inset 0 -2px 0 rgba(255,255,255,.9)}
+.mt b{font-family:var(--d);font-weight:400;font-size:21px}
+.mt small{font-size:12px;color:var(--mut)}
+.mt .bar{height:6px;margin-top:6px}
+.eat{display:flex;justify-content:space-around;width:100%;text-align:center;font-size:13px;color:var(--mut)}
+.eat b{display:block;font-family:var(--d);font-weight:400;font-size:19px;color:var(--ink)}
+.segs{display:flex;gap:4px;margin-top:8px}
+.segs button{flex:1;height:26px;border-radius:7px;background:#E3F1FB;box-shadow:inset 0 2px 4px rgba(30,100,160,.18)}
+.segs button.on{background:linear-gradient(180deg,#A8DBFF,#4FA9E6);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 6px rgba(79,169,230,.45)}
+.big{font-family:var(--d);font-size:26px;line-height:1.1}
+.stepbig{font-family:var(--d);font-size:26px}
+.wk{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dark{background:linear-gradient(150deg,#2B323B 0%,#0A0C0F 100%);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 40px -16px rgba(0,0,0,.55),0 6px 12px -4px rgba(0,0,0,.3)}
+.dark .mut{color:#C9D6DF}.dark .lbl{color:#B9DDF5;font-size:13px}
+.nm{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.plus{width:50px;height:50px;flex:none;border-radius:16px;display:grid;place-items:center;background:linear-gradient(180deg,#C6E8FF,#79C0EE);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 8px 16px -6px rgba(79,169,230,.6)}
 </style>
 <section id="home">
   <div class="card">
     <div class="hero">
-      <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--sky2)" stroke-width="10"/><circle id="rg" cx="50" cy="50" r="44" fill="none" stroke="var(--ink)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5"/></svg><div class="c"><b id="left">0</b><span class="mut" id="leftl">נשארו</span></div></div>
+      <div class="ring"><div class="disc"></div><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C4E8FF"/><stop offset="1" stop-color="#2A93DB"/></linearGradient></defs><circle cx="60" cy="60" r="52" fill="none" stroke="#DCEDF9" stroke-width="12"/><circle id="rg" cx="60" cy="60" r="52" fill="none" stroke="url(#rgg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="filter:drop-shadow(0 4px 6px rgba(42,147,219,.5))"/></svg><div class="c"><b id="left">0</b><span class="mut" id="leftl">קלוריות נשארו</span></div></div>
       <div class="macros" id="macros"></div>
+      <div class="eat"><div><b id="eaten">0</b>אכלתי</div><div><b id="goal">0</b>יעד</div><div><b id="freeL">0</b>חופשיות נשארו</div></div>
     </div>
-    <div class="eat"><div><b id="eaten">0</b><span class="mut">אכלתי</span></div><div><b id="goal">0</b><span class="mut">יעד</span></div><div><b id="freeL">0</b><span class="mut">חופשיות נשארו</span></div></div>
   </div>
   <div class="grid2">
-    <div class="card"><h3>מים <span class="mut" id="waterT"></span></h3><div class="cups" id="cups"></div></div>
-    <div class="card"><h3>צעדים</h3><input id="steps" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="צעדים"><div class="bar" style="margin-top:10px"><i id="stepsB" style="width:0"></i></div><div class="mut" id="stepsT" style="margin-top:4px"></div></div>
+    <div class="card"><span class="mut">מים</span><div class="big" id="waterT"></div><div class="segs" id="cups"></div></div>
+    <div class="card"><span class="mut">צעדים</span><input id="steps" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="צעדים" style="font-family:var(--d);font-size:22px;padding:6px 10px;min-height:42px;margin-top:2px"><div class="bar" style="margin-top:10px"><i id="stepsB" style="width:0"></i></div><div class="mut" id="stepsT" style="margin-top:4px"></div></div>
   </div>
-  <div class="card"><div class="wk"><div><h3 style="margin:0" id="wkT">האימון של היום</h3><div class="mut" id="wkS"></div></div><button class="btn" id="wkGo">התחלה</button></div></div>
+  <div class="card dark"><div class="wk"><div><div class="lbl">האימון של היום</div><div style="font-family:var(--d);font-size:20px" id="wkT">האימון של היום</div><div class="mut" id="wkS"></div></div><button class="btn blue" id="wkGo">התחלה</button></div></div>
+  <div class="card" id="nextC"><div class="nm"><div><span class="mut" id="nextL">הארוחה הבאה</span><div style="font-family:var(--d);font-size:18px" id="nextN"></div><div class="mut" id="nextK"></div></div><button class="plus" id="nextAdd" aria-label="הוספת הארוחה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
   <div class="card"><h3>משקל בוקר <span class="mut" id="wTrend"></span></h3><div class="row"><input id="weight" type="number" inputmode="decimal" step="0.1" min="0" placeholder="ק״ג" aria-label="משקל בוקר"><button class="btn soft" id="toProg" style="flex:none">ההתקדמות</button></div></div>
 </section>
 
@@ -103,9 +113,9 @@ section[hidden]{display:none}
 .items li button{text-align:start;display:block;width:100%;min-height:44px}
 .items .kc{font-weight:500;white-space:nowrap}
 .addm{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.addm button{min-height:40px;padding:6px 14px;border-radius:20px;background:var(--sky2);font-size:14px;font-weight:500}
+.addm button{min-height:40px;padding:6px 14px;border-radius:20px;background:#EEF7FE;box-shadow:inset 0 2px 5px rgba(30,100,160,.14);font-size:14px;font-weight:500}
 .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-.tools button{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:start;min-height:64px}
+.tools button{background:linear-gradient(160deg,#FFFFFF,#F4FAFF);box-shadow:var(--sh);border-radius:22px;padding:14px;text-align:start;min-height:64px}
 .tools b{display:block}
 </style>
 <section id="diary" hidden>
@@ -121,7 +131,7 @@ section[hidden]{display:none}
 .wcard{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .wcard .tag{font-size:12px;background:var(--sky);border-radius:20px;padding:2px 10px;font-weight:500}
 .live h2{margin:16px 0 4px;font-size:24px}
-.exc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-top:12px}
+.exc{background:linear-gradient(160deg,#FFFFFF,#F4FAFF);box-shadow:var(--sh);border-radius:24px;padding:14px;margin-top:12px}
 .exc h4{margin:0;font-size:17px}
 .exc .meta{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
 .sug{background:var(--sky2);border-radius:12px;padding:8px 10px;font-size:14px;margin:8px 0}
@@ -130,9 +140,9 @@ section[hidden]{display:none}
 .set input{text-align:center;padding:8px}
 .set .n{color:var(--mut);text-align:center;font-weight:500}
 .chk{width:48px;height:46px;border-radius:12px;background:var(--sky2);display:grid;place-items:center;font-size:20px}
-.chk.on{background:var(--ok);color:#fff}
+.chk.on{background:linear-gradient(180deg,#3A424C,#07090B);color:#fff;box-shadow:0 6px 12px -4px rgba(0,0,0,.45)}
 .sethead{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 48px;gap:8px;font-size:12px;color:var(--mut);text-align:center}
-.rest{position:fixed;inset-inline:12px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:12px;z-index:6;box-shadow:0 8px 24px #0003}
+.rest{position:fixed;inset-inline:12px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;background:linear-gradient(150deg,#2B323B,#0A0C0F);color:var(--bg);border-radius:18px;padding:12px 16px;display:flex;align-items:center;gap:12px;z-index:6;box-shadow:0 8px 24px #0003}
 .rest[hidden]{display:none}
 .rest b{font-size:26px;flex:1}
 .rest button{background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 12px;min-height:44px;font-weight:500}
@@ -175,13 +185,15 @@ section[hidden]{display:none}
 </main>
 
 <style>
-nav{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center}
-nav button{color:var(--mut);font-size:12px;min-height:64px;display:grid;place-items:center;gap:2px;padding-top:6px}
-nav button svg{width:24px;height:24px}
-nav button[aria-current=true]{color:var(--ink);font-weight:700}
-nav .fab{width:58px;height:58px;border-radius:50%;background:var(--ink);color:var(--bg);margin:-22px auto 0;display:grid;place-items:center;box-shadow:0 6px 18px #0003;min-height:0;padding:0}
-nav .fab svg{width:28px;height:28px}
+nav{position:fixed;inset-inline:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;max-width:528px;margin:0 auto;background:linear-gradient(180deg,#FFFFFF,#F3F9FE);border-radius:34px;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 24px 40px -12px rgba(30,100,160,.45),0 4px 10px rgba(30,100,160,.15)}
+nav .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;height:70px}
+nav button{color:var(--mut);font-size:11px;min-height:56px;display:grid;place-items:center;gap:1px;padding:4px 0}
+nav button svg{width:23px;height:23px}
+nav button[aria-current=true]{color:var(--ink);font-weight:500}
+nav button[aria-current=true] svg{background:#E3F1FB;border-radius:50%;padding:7px;width:38px;height:38px;box-shadow:inset 0 2px 4px rgba(30,100,160,.15)}
+nav .fab{width:58px;height:58px;border-radius:50%;background:linear-gradient(150deg,#3A424C,#050607);color:#fff;margin:0 auto;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 20px -6px rgba(0,0,0,.5);min-height:0;padding:0}
+nav .fab svg{width:26px;height:26px}
+.rest{bottom:calc(96px + env(safe-area-inset-bottom))!important}
 </style>
 <nav><div class="in" id="nav">
   <button data-s="home" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>בית</button>
@@ -193,7 +205,7 @@ nav .fab svg{width:28px;height:28px}
 
 <style>
 .scrim{position:fixed;inset:0;background:#0006;z-index:10;display:none}
-.sheet{position:fixed;inset-inline:0;bottom:0;max-width:560px;margin:0 auto;background:var(--bg);border-radius:26px 26px 0 0;z-index:11;max-height:88vh;max-height:88dvh;display:none;flex-direction:column}
+.sheet{position:fixed;inset-inline:0;bottom:0;max-width:560px;margin:0 auto;background:linear-gradient(180deg,#F7FBFE,#E8F4FD);box-shadow:0 -20px 40px rgba(30,100,160,.25);border-radius:26px 26px 0 0;z-index:11;max-height:88vh;max-height:88dvh;display:none;flex-direction:column}
 .sheet.open,.scrim.open{display:flex}
 .sh-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 8px;gap:10px}
 .sh-h h2{margin:0;font-size:20px}
@@ -283,10 +295,10 @@ $('strip').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;cur=b.d
 /* ---------- home ---------- */
 function renderHome(){const t=tot(day.items),left=S.kcal-t.k;
 $('left').textContent=fmt(Math.abs(left));$('leftl').textContent=left>=0?'קלוריות נשארו':'מעל היעד';
-const rg=$('rg');rg.style.strokeDashoffset=276.5*(1-Math.min(1,t.k/S.kcal));rg.style.stroke=left<0?'var(--warn)':'var(--ink)';
-$('macros').innerHTML=[['חלבון',t.p,S.p,'var(--p)'],['פחמימה',t.c,S.c,'var(--c)'],['שומן',t.f,S.f,'var(--f)']].map(([n,v,g,col])=>`<div><div class="t"><span>${n}</span><span><b>${fmt(v)}</b> / ${g} ג׳</span></div><div class="bar"><i style="width:${Math.min(100,v/g*100)}%;background:${col}"></i></div></div>`).join('');
+const rg=$('rg');rg.style.strokeDashoffset=326.7*(1-Math.min(1,t.k/S.kcal));rg.style.stroke=left<0?'var(--warn)':'url(#rgg)';
+$('macros').innerHTML=[['חלבון',t.p,S.p,''],['פחמימה',t.c,S.c,'linear-gradient(180deg,#A8DBFF,#4FA9E6)'],['שומן',t.f,S.f,'#B9DDF5']].map(([n,v,g,col])=>`<div class="mt"><b>${fmt(v)}</b><small>/${g}</small><div><small>${n}</small></div><div class="bar"><i style="width:${Math.min(100,v/g*100)}%${col?';background:'+col:''}"></i></div></div>`).join('');
 $('eaten').textContent=fmt(t.k);$('goal').textContent=fmt(S.kcal);const fl=S.free-t.free;$('freeL').textContent=fmt(fl);$('freeL').style.color=fl<0?'var(--warn)':'';
-$('cups').innerHTML=Array.from({length:S.water},(_,i)=>`<button data-w="${i}" class="${i<day.water?'on':''}" aria-label="כוס ${i+1}"></button>`).join('');$('waterT').textContent=day.water+'/'+S.water;
+$('cups').innerHTML=Array.from({length:S.water},(_,i)=>`<button data-w="${i}" class="${i<day.water?'on':''}" aria-label="כוס ${i+1}"></button>`).join('');$('waterT').innerHTML=day.water+' <span class="mut">מתוך '+S.water+' כוסות</span>';renderNext();
 $('steps').value=day.steps||'';const st=+day.steps||0;$('stepsB').style.width=Math.min(100,st/S.steps*100)+'%';$('stepsT').textContent=st>=S.steps?'הגעת ליעד':'עוד '+fmt(S.steps-st);
 $('weight').value=day.weight||'';const a=wAvg(0,6),b=wAvg(7,13);$('wTrend').textContent=a&&b?(a<=b?'↓ ':'↑ ')+r1(Math.abs(a-b))+' ק״ג מהשבוע שעבר':'';
 const k=BYDAY[pd(cur).getDay()];if(active){$('wkT').textContent='אימון '+active.w+' בעיצומו';$('wkS').textContent=WK[active.w][0];$('wkGo').textContent='המשך'}
@@ -298,6 +310,12 @@ $('steps').onchange=()=>{day.steps=$('steps').value;saveDay();renderHome()};
 $('weight').onchange=()=>{day.weight=$('weight').value;saveDay();renderHome()};
 $('toProg').onclick=()=>go('prog');
 $('wkGo').onclick=()=>{const k=BYDAY[pd(cur).getDay()];if(!active&&k&&!day.done&&cur===today())startW(k);go('gym')};
+let nextP=null;
+function renderNext(){const order=['b','l','s','d'];const start=cur===today()?Math.max(0,order.indexOf(slotNow())):0;nextP=null;
+for(let i=start;i<order.length;i++){const sl=order[i];if(day.items.some(x=>x.m===sl))continue;nextP=PLAN.find(p=>p[1]===sl);if(nextP)break}
+const c=$('nextC');if(!nextP){c.hidden=true;return}c.hidden=false;const t=tot(nextP[2].map(([f,q])=>({f,q})));
+$('nextL').textContent='הארוחה הבאה · '+SLOTS.find(x=>x[0]===nextP[1])[1];$('nextN').textContent=nextP[2].map(([f])=>{const x=F(f);return x?x.name:''}).filter(Boolean).slice(0,3).join(', ');$('nextK').textContent=fmt(t.k)+' קק״ל · '+fmt(t.p)+' ג׳ חלבון'}
+$('nextAdd').onclick=()=>{if(!nextP)return;day.items.push(...nextP[2].map(([f,q])=>({f,q,m:nextP[1]})));saveDay();renderAll()};
 function wAvg(a,b){const H=history(),now=pd(today());const w=Object.values(H).filter(v=>{const g=Math.round((now-pd(v.date))/864e5);return +v.weight>0&&g>=a&&g<=b}).map(v=>+v.weight);return w.length?w.reduce((x,y)=>x+y,0)/w.length:null}
 
 /* ---------- diary ---------- */
