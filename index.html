@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>החיטוב שלי</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#cde9fb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="החיטוב שלי">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="claude:search" content="A personal cutting tracker in Hebrew. Log the day's food in household portions and see calories, protein and a free-calorie budget against daily targets, plus steps, morning weight and strength workouts with demo links. Swap a missing food for equal amounts of others, and build a recipe from ingredients to work out calories per serving. Pastel blue mobile app, like a simple calorie counter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1822);--sky:light-dark(#cde9fb,#173a50);--sky2:light-dark(#eaf6fe,#14293a);--ink:light-dark(#111111,#f1f7fb);--mut:light-dark(#4b5b67,#a7bccc);--acc:light-dark(#0a7fc2,#72c8f6);--line:light-dark(#d6e6f1,#26394b);--card:light-dark(#ffffff,#132332);--warn:light-dark(#b42318,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:90px}
+button,input,select{font:inherit;color:inherit}
+input,select{font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);min-height:46px;width:100%}
+button{min-height:44px;border:0;border-radius:12px;padding:10px 16px;background:var(--ink);color:var(--bg);font-weight:500;cursor:pointer}
+button.ghost{background:var(--sky2);color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:0 16px}
+h2{font-size:21px;margin:26px 0 10px;font-weight:700}
+.muted{color:var(--mut);font-size:14px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--sky);padding:calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 24px calc(16px + env(safe-area-inset-left))}
+.hero .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+.ring{width:160px;height:160px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{transition:stroke-dashoffset .5s}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font-size:36px;line-height:1;font-weight:800}
+.hero h1{font-size:30px;line-height:1.05;margin:0 0 12px;font-weight:800}
+.bars{display:grid;gap:10px}
+.bar .t{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.bar .tr{height:10px;background:var(--bg);border-radius:9px;overflow:hidden}
+.bar .f{height:100%;background:var(--ink);border-radius:9px;width:0;transition:width .5s}
+.bar.over .f{background:var(--warn)}
+.date{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.date button{min-height:38px;min-width:44px;padding:4px 10px;background:var(--bg);color:var(--ink);font-size:20px;line-height:1}
+.date button:disabled{opacity:.35}
+@media(max-width:520px){.hero .in{grid-template-columns:1fr;justify-items:center}.hero .in>div:last-child{width:100%}.hero h1{text-align:center}.date{justify-content:center}}
+</style>
+<header class="hero"><div class="in">
+  <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--bg)" stroke-width="10"/><circle id="rg" cx="50" cy="50" r="44" fill="none" stroke="var(--ink)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5"/></svg><div class="c"><b id="left">1,400</b><span class="muted" id="leftl">קלוריות נשארו</span></div></div>
+  <div>
+    <div class="date"><button id="prev" aria-label="יום קודם">›</button><strong id="dlabel">היום</strong><button id="next" aria-label="יום הבא">‹</button></div>
+    <h1>החיטוב שלי</h1>
+    <div class="bars" id="bars"></div>
+    <p class="muted" id="sync" style="margin:10px 0 0">שומרת במכשיר…</p>
+  </div>
+</div></header>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--sky2);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>select:first-child{flex:2 1 220px}.row>select{flex:1 1 110px}.row>button{flex:1 1 120px}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;flex:1 1 180px}
+.chk input{width:22px;height:22px;min-height:0}
+.log{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.log li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
+.log li.muted{display:block}
+.nums{text-align:end;font-weight:500;white-space:nowrap}
+.x{background:none;color:var(--mut);min-width:44px;padding:6px;font-size:18px}
+.tag{font-size:12px;background:var(--sky);border-radius:20px;padding:1px 8px;font-weight:500;margin-inline-start:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.msg{color:var(--acc);font-size:14px;min-height:21px;margin:6px 0 0}
+</style>
+<main>
+<section id="today">
+  <h2>הוספה מהירה מהתפריט</h2>
+  <div class="chips" id="meals"></div>
+  <h2>הוספת מזון</h2>
+  <form id="addf" class="row">
+    <select id="af" aria-label="מזון"></select>
+    <select id="aq" aria-label="כמות"></select>
+    <label class="chk"><input type="checkbox" id="afree">נספר מה‑200 החופשיות</label>
+    <button>הוספה</button>
+  </form>
+  <ul class="log" id="log"></ul>
+  <h2>עוד היום</h2>
+  <div class="grid2">
+    <label>צעדים<input id="steps" type="number" inputmode="numeric" min="0" placeholder="0"></label>
+    <label>משקל בבוקר (ק״ג)<input id="weight" type="number" inputmode="decimal" step="0.1" min="0" placeholder="—"></label>
+  </div>
+  <p class="muted">הערכים התזונתיים משוערים למנה ביתית רגילה.</p>
+</section>
+
+<style>
+.eq{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.eq li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;background:var(--sky2);border-radius:14px}
+.eq b{font-weight:700}
+#sinfo{background:var(--sky);border-radius:14px;padding:12px 14px;color:var(--ink);margin:12px 0 0}
+</style>
+<section id="swap" hidden>
+  <h2>אין לי את זה – במה להחליף?</h2>
+  <div class="row"><select id="sf" aria-label="המזון שחסר"></select><select id="sq" aria-label="כמות"></select></div>
+  <p id="sinfo"></p>
+  <ul class="eq" id="eq"></ul>
+  <h2>מזון משלי</h2>
+  <p class="muted">מעתיקים מהתווית את הקלוריות והחלבון למנה אחת, והמזון נכנס לכל הרשימות.</p>
+  <form id="cf" class="grid2">
+    <label>שם<input id="cn" required placeholder="למשל: שניצל תירס"></label>
+    <label>מנה<input id="cu" required placeholder="למשל: יחידה"></label>
+    <label>קלוריות למנה<input id="ck" type="number" inputmode="decimal" min="0" required></label>
+    <label>חלבון למנה (ג׳)<input id="cp" type="number" inputmode="decimal" min="0" step="0.1" value="0"></label>
+    <label>קבוצה<select id="cc"></select></label>
+    <button style="align-self:end">שמירה</button>
+  </form>
+  <p class="msg" id="cmsg"></p>
+  <ul class="log" id="clist"></ul>
+</section>
+
+<style>
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.sum div{background:var(--sky);border-radius:14px;padding:12px 14px}
+.sum b{display:block;font-size:28px;font-weight:800;line-height:1.1}
+</style>
+<section id="recipe" hidden>
+  <h2>מחשבון מתכון</h2>
+  <p class="muted">מוסיפים את המצרכים, בוחרים לכמה מנות המתכון מתחלק, ומקבלים ערכים למנה.</p>
+  <form id="rf" class="row"><select id="rfo" aria-label="מצרך"></select><select id="rq" aria-label="כמות"></select><button>הוספת מצרך</button></form>
+  <ul class="log" id="rlist"></ul>
+  <div class="grid2" style="margin-top:14px">
+    <label>שם המתכון<input id="rname" placeholder="למשל: שקשוקה חלבונית"></label>
+    <label>לכמה מנות<input id="rserv" type="number" inputmode="numeric" min="1" value="1"></label>
+  </div>
+  <div class="sum" id="rsum"></div>
+  <div class="row"><button id="rsave">שמירה כמזון שלי</button><button class="ghost" id="radd">שמירה והוספת מנה להיום</button></div>
+  <p class="msg" id="rmsg"></p>
+</section>
+
+<style>
+.ex{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.ex li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
+.ex input{width:24px;height:24px;min-height:0}
+.ex li.ok{background:var(--sky2)}
+.ex a{color:var(--acc);font-weight:500;padding:10px 4px;white-space:nowrap}
+.done{width:100%;margin-top:14px}
+</style>
+<section id="gym" hidden>
+  <h2 id="gtitle">האימון של היום</h2>
+  <div class="row"><select id="gw" aria-label="בחירת אימון"></select></div>
+  <p class="muted">מנוחה של דקה וחצי עד שתיים בין סטים. כשמגיעים לחזרות העליונות בכל הסטים, מעלים משקל בפעם הבאה.</p>
+  <ul class="ex" id="exl"></ul>
+  <button class="done" id="gdone">סיימתי את האימון</button>
+</section>
+
+<style>
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.big div{background:var(--sky);border-radius:14px;padding:14px}
+.big b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+th,td{padding:9px 6px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:500;color:var(--mut);font-size:13px}
+.kb{height:8px;background:var(--sky2);border-radius:6px;overflow:hidden;min-width:60px}
+.kb i{display:block;height:100%;background:var(--ink)}
+</style>
+<section id="prog" hidden>
+  <h2>ההתקדמות שלי</h2>
+  <div class="big" id="pbig"></div>
+  <div class="scroll"><table><thead><tr><th>יום</th><th>קלוריות</th><th></th><th>חלבון</th><th>צעדים</th><th>משקל</th><th>אימון</th></tr></thead><tbody id="ptb"></tbody></table></div>
+  <p class="muted">משווים ממוצעים שבועיים של משקל, לא שקילה בודדת.</p>
+  <h2>גיבוי</h2>
+  <p class="muted">הנתונים נשמרים בטלפון. כדאי להוריד גיבוי פעם בשבוע, ואפשר לשחזר ממנו בטלפון חדש.</p>
+  <div class="row"><button id="bdl">הורדת גיבוי</button><label class="ghost" style="flex:1 1 120px;display:grid;place-items:center;min-height:44px;border-radius:12px;background:var(--sky2);color:var(--ink);font-size:16px;cursor:pointer">שחזור מגיבוי<input type="file" id="bup" accept="application/json,.json" hidden></label></div>
+  <p class="msg" id="bmsg"></p>
+</section>
+</main>
+
+<style>
+nav{position:fixed;bottom:0;inset-inline:0;background:var(--bg);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5}
+nav button{background:none;color:var(--mut);border-radius:0;font-size:14px;padding:8px 2px;min-height:60px}
+nav button[aria-current=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--acc);background:var(--sky2)}
+</style>
+<nav id="nav">
+  <button data-s="today" aria-current="true">היום</button>
+  <button data-s="swap">החלפות</button>
+  <button data-s="recipe">מתכון</button>
+  <button data-s="gym">אימון</button>
+  <button data-s="prog">התקדמות</button>
+</nav>
+
+<script>
+{
+const T={kcal:1400,prot:120,free:200,steps:10000};
+const CAT={p:'חלבון',c:'פחמימה',v:'ירקות',f:'שומן',d:'חלב ומשקאות',t:'פינוקים',m:'מתכונים שלי'};
+const BASE=[
+['chk','חזה עוף','נתח בגודל כף היד',200,37,'p'],['tky','חזה הודו','נתח בגודל כף היד',180,36,'p'],['fish','דג לבן (אמנון, מושט, בקלה)','נתח בגודל כף היד',130,28,'p'],['beef','בקר טחון 5%','נתח בגודל כף היד',220,30,'p'],['tuna','טונה במים','קופסה',110,25,'p'],['egg','ביצה','ביצה',70,6,'p'],['white','חלבון ביצה','חלבון',17,3.6,'p'],['cot','קוטג׳ 3%','גביע',210,27,'p'],['lav','גבינה לבנה 3%','גביע',175,22,'p'],['yog','יוגורט חלבון','גביע',120,20,'p'],['pwd','אבקת חלבון','סקופ',120,24,'p'],['pas','פסטרמה הודו','פרוסה',15,3,'p'],['tofu','טופו','חצי קופסה',130,14,'p'],
+['rice','אורז מבושל','כוס',205,4,'c'],['pasta','פסטה מבושלת','כוס',200,7,'c'],['quin','קינואה מבושלת','כוס',220,8,'c'],['swt','בטטה','בגודל אגרוף',130,2,'c'],['pot','תפוח אדמה','בגודל אגרוף',115,3,'c'],['lbread','לחם קל','פרוסה',45,2.5,'c'],['wbread','לחם מלא','פרוסה',80,3.5,'c'],['pita','פיתה','פיתה',250,8,'c'],['oat','שיבולת שועל','שליש כוס',115,4,'c'],['rcake','פריכית אורז','פריכית',35,.8,'c'],['corn','תירס','כוס',140,5,'c'],['apple','תפוח או אגס','פרי בינוני',90,.5,'c'],['ban','בננה','בננה בינונית',105,1.3,'c'],['orng','תפוז או קלמנטינה','פרי',60,1.2,'c'],['berry','פירות יער','כוס',70,1,'c'],
+['salad','סלט ירקות','קערה',40,2,'v'],['vegc','ירקות מאודים או צלויים','כוס',50,2,'v'],['cuc','מלפפון','מלפפון',15,.6,'v'],['tom','עגבנייה','עגבנייה',20,1,'v'],['broc','ברוקולי','כוס',30,2.5,'v'],['mush','פטריות','כוס',20,2,'v'],
+['oil','שמן זית','כפית',40,0,'f'],['avo','אבוקדו','רבע',60,.7,'f'],['spray','ספריי שמן','ריסוס',5,0,'f'],
+['milk','חלב 1%','כוס',100,8,'d'],['latte','קפה הפוך (חלב 1%)','כוס',90,6,'d'],['yell','גבינה צהובה 9%','פרוסה',55,5,'d'],['sauce','רוטב או קטשופ','כף',20,0,'d'],
+['choc','שוקולד','קובייה',25,.3,'t'],['ice','גלידה','כדור',130,2,'t'],['wine','יין','כוס',120,0,'t'],['pbar','חטיף חלבון','חטיף',200,20,'t'],['cookie','עוגייה','עוגייה',80,1,'t'],['chips','ביסלי או צ׳יפס','שקית קטנה',170,3,'t']
+].map(([id,name,unit,kcal,prot,cat])=>({id,name,unit,kcal,prot,cat}));
+const MEALS=[['ארוחת בוקר',[['egg',1],['white',3],['lbread',2],['cot',.5],['salad',1]]],['צהריים',[['chk',1],['rice',.75],['vegc',1],['oil',1]]],['ביניים',[['yog',1]]],['ערב',[['fish',1],['vegc',1],['lbread',1]]]];
+const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q+' proper form');
+const WK={
+A:['רגליים וישבן',[['סקוואט גביע','4 × 8–10','goblet squat'],['לאנג׳ בולגרי','3 × 10 לכל רגל','bulgarian split squat'],['לחיצת רגליים','3 × 12','leg press'],['פשיטת ברך במכונה','3 × 12–15','leg extension machine'],['תאומים בעמידה','3 × 15','standing calf raise'],['פלאנק','3 × 40 שניות','plank']]],
+B:['פלג גוף עליון',[['לחיצת חזה במשקולות','4 × 8–10','dumbbell bench press'],['חתירה בכבל בישיבה','4 × 10','seated cable row'],['לחיצת כתפיים במשקולות','3 × 10','dumbbell shoulder press'],['פולי עליון','3 × 10–12','lat pulldown'],['הרחקה לצדדים','3 × 12–15','dumbbell lateral raise'],['פשיטת מרפק בכבל','3 × 12','cable triceps pushdown'],['כפיפת מרפק במשקולות','3 × 12','dumbbell bicep curl']]],
+C:['ישבן וירך אחורית',[['דדליפט רומני','4 × 8–10','romanian deadlift'],['היפ ת׳ראסט','4 × 10','hip thrust'],['סטפ־אפ על ספסל','3 × 10 לכל רגל','dumbbell step up'],['כפיפת ברך בשכיבה','3 × 12','lying leg curl'],['הרחקת ירך במכונה','3 × 15','hip abduction machine'],['הרמות רגליים בשכיבה','3 × 12','lying leg raise']]],
+D:['עליון ובטן',[['מתח בעזרה','4 × 8–10','assisted pull up machine'],['לחיצת חזה בשיפוע חיובי','3 × 10','incline dumbbell press'],['חתירה במשקולת ביד אחת','3 × 10 לכל יד','single arm dumbbell row'],['לחיצת ארנולד','3 × 10','arnold press'],['פייס־פול','3 × 15','face pull'],['דד באג','3 × 10 לכל צד','dead bug exercise']]]};
+const BYDAY={0:'A',1:'B',3:'C',4:'D'};
+const QTY=[.25,.5,.75,1,1.25,1.5,1.75,2,2.5,3,4,5,6];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r1=n=>Math.round(n*10)/10;
+const fmt=n=>Math.round(n).toLocaleString('he-IL');
+const fr=q=>{const w=Math.floor(q+1e-9),r=Math.round((q-w)*4);const s=['','¼','½','¾'][r]||'';return (w?String(w):'')+s||'0'};
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const TODAY=ds(new Date());
+
+let custom=[],day=null,cur=TODAY,db=null,uid=null,rec=[];
+const allFoods=()=>BASE.concat(custom);
+const F=id=>allFoods().find(f=>f.id===id);
+const emptyDay=d=>({date:d,items:[],steps:'',weight:'',done:false,ex:[]});
+const copy=o=>JSON.parse(JSON.stringify(o));
+
+const LS={get(k){try{const v=localStorage.getItem('cut:'+k);return v?JSON.parse(v):null}catch(e){return null}},set(k,v){try{localStorage.setItem('cut:'+k,JSON.stringify(v));return true}catch(e){return false}}};
+const setSync=t=>{$('sync').textContent=t};
+async function load(k){return LS.get(k)}
+function save(k,v){v.ts=Date.now();setSync(LS.set(k,v)?'נשמר בטלפון':'השמירה נכשלה – כדאי להוריד גיבוי')}
+const saveDay=()=>{day.date=cur;save('d-'+cur,day)};
+
+function totals(items){let k=0,p=0,fk=0;for(const it of items){const f=F(it.f);if(!f)continue;k+=f.kcal*it.q;p+=f.prot*it.q;if(it.free)fk+=f.kcal*it.q}return{k,p,fk}}
+
+function renderHero(){const t=totals(day.items),left=T.kcal-t.k;
+$('left').textContent=fmt(Math.abs(left));$('leftl').textContent=left>=0?'קלוריות נשארו':'קלוריות מעל היעד';
+$('rg').style.strokeDashoffset=276.5*(1-Math.min(1,t.k/T.kcal));$('rg').style.stroke=left<0?'var(--warn)':'var(--ink)';
+const B=[['קלוריות',t.k,T.kcal,''],['חלבון',t.p,T.prot,' ג׳'],['חופשיות',t.fk,T.free,''],['צעדים',+day.steps||0,T.steps,'']];
+$('bars').innerHTML=B.map(([n,v,g,u],i)=>`<div class="bar${(i===0||i===2)&&v>g?' over':''}"><div class="t"><span>${n}</span><span><b>${fmt(v)}</b> / ${fmt(g)}${u}</span></div><div class="tr"><div class="f" style="width:${Math.min(100,v/g*100)}%"></div></div></div>`).join('');
+$('dlabel').textContent=cur===TODAY?'היום':pd(cur).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'numeric'});
+$('next').disabled=cur>=TODAY}
+
+function renderLog(){const L=$('log');if(!day.items.length){L.innerHTML='<li class="muted">עוד לא נרשם כלום ביום הזה.</li>';return}
+L.innerHTML=day.items.map((it,i)=>{const f=F(it.f);if(!f)return'';return `<li><div><b>${esc(f.name)}</b>${it.free?'<span class="tag">חופשי</span>':''}<div class="muted">${fr(it.q)} × ${esc(f.unit)}</div></div><div class="nums">${fmt(f.kcal*it.q)} קק״ל<br><span class="muted">${r1(f.prot*it.q)} ג׳ חלבון</span></div><button class="x" data-i="${i}" aria-label="הסרה">✕</button></li>`}).join('')}
+
+function fillFoodSel(sel){const v=sel.value;const g={};for(const f of allFoods())(g[f.cat]=g[f.cat]||[]).push(f);
+sel.innerHTML=Object.keys(CAT).filter(c=>g[c]).map(c=>`<optgroup label="${CAT[c]}">${g[c].map(f=>`<option value="${esc(f.id)}">${esc(f.name)} (${esc(f.unit)})</option>`).join('')}</optgroup>`).join('');if(v&&F(v))sel.value=v}
+function fillQty(sel){sel.innerHTML=QTY.map(q=>`<option value="${q}"${q===1?' selected':''}>${fr(q)}</option>`).join('')}
+function buildSelects(){['af','sf','rfo'].forEach(i=>fillFoodSel($(i)));$('cc').innerHTML=Object.keys(CAT).map(c=>`<option value="${c}">${CAT[c]}</option>`).join('');renderCustom();renderSwap()}
+
+function addItem(f,q,free){day.items.push({f,q,free:!!free});saveDay();renderHero();renderLog()}
+function renderAll(){renderHero();renderLog();$('steps').value=day.steps||'';$('weight').value=day.weight||'';renderGym()}
+async function openDay(d){cur=d;day=(await load('d-'+d))||emptyDay(d);if(cur!==d)return;day.ex=day.ex||[];renderAll()}
+
+$('meals').innerHTML=MEALS.map((m,i)=>{const t=totals(m[1].map(([f,q])=>({f,q})));return `<button data-m="${i}">${m[0]} · ${fmt(t.k)}</button>`}).join('');
+$('meals').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;for(const [f,q] of MEALS[+b.dataset.m][1])day.items.push({f,q,free:false});saveDay();renderHero();renderLog()};
+$('af').onchange=()=>{const f=F($('af').value);$('afree').checked=!!f&&f.cat==='t'};
+$('addf').onsubmit=e=>{e.preventDefault();addItem($('af').value,+$('aq').value,$('afree').checked)};
+$('log').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;day.items.splice(+b.dataset.i,1);saveDay();renderHero();renderLog()};
+$('steps').onchange=()=>{day.steps=$('steps').value;saveDay();renderHero()};
+$('weight').onchange=()=>{day.weight=$('weight').value;saveDay()};
+const shift=n=>{const d=pd(cur);d.setDate(d.getDate()+n);const s=ds(d);if(s<=TODAY)openDay(s)};
+$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
+
+function renderSwap(){const f=F($('sf').value),q=+$('sq').value;if(!f)return;const k=f.kcal*q,p=f.prot*q,byP=f.cat==='p';
+$('sinfo').textContent=`${fr(q)} × ${f.unit} ${f.name} = כ־${fmt(k)} קק״ל ו־${r1(p)} ג׳ חלבון. ${byP?'ההחלפות מחושבות לפי אותה כמות חלבון.':'ההחלפות מחושבות לפי אותן קלוריות.'}`;
+const list=allFoods().filter(g=>g.cat===f.cat&&g.id!==f.id&&(byP?g.prot>0:g.kcal>0)).map(g=>{let n=byP?p/g.prot:k/g.kcal;n=Math.max(.25,Math.round(n*4)/4);return{g,n}}).filter(x=>x.n<=10);
+$('eq').innerHTML=list.map(({g,n})=>`<li><div><b>${fr(n)} × ${esc(g.unit)}</b> ${esc(g.name)}<div class="muted">כ־${fmt(g.kcal*n)} קק״ל · ${r1(g.prot*n)} ג׳ חלבון</div></div><button class="ghost" data-add="${esc(g.id)}" data-q="${n}">להיום</button></li>`).join('')||'<li class="muted">אין עוד מזונות בקבוצה הזו.</li>'}
+$('sf').onchange=renderSwap;$('sq').onchange=renderSwap;
+$('eq').onclick=e=>{const b=e.target.closest('[data-add]');if(!b)return;addItem(b.dataset.add,+b.dataset.q,false);b.textContent='נוסף';b.disabled=true};
+
+function renderCustom(){$('clist').innerHTML=custom.length?custom.map(f=>`<li><div><b>${esc(f.name)}</b><div class="muted">${esc(f.unit)} · ${CAT[f.cat]||''}</div></div><div class="nums">${fmt(f.kcal)} קק״ל<br><span class="muted">${r1(f.prot)} ג׳ חלבון</span></div><button class="x" data-c="${esc(f.id)}" aria-label="מחיקה">✕</button></li>`).join(''):'<li class="muted">עוד לא הוספת מזונות משלך.</li>'}
+const saveCustom=()=>{save('foods',{list:custom});['af','sf','rfo'].forEach(i=>fillFoodSel($(i)));renderCustom();renderSwap()};
+$('cf').onsubmit=e=>{e.preventDefault();const name=$('cn').value.trim(),unit=$('cu').value.trim(),kcal=+$('ck').value,prot=+$('cp').value||0;if(!name||!unit||!(kcal>=0))return;custom.push({id:'u'+Date.now(),name,unit,kcal,prot,cat:$('cc').value});saveCustom();$('cf').reset();$('cmsg').textContent=`"${name}" נשמר ונכנס לרשימות.`};
+$('clist').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;custom=custom.filter(f=>f.id!==b.dataset.c);saveCustom()};
+
+function renderRec(){$('rlist').innerHTML=rec.length?rec.map((it,i)=>{const f=F(it.f);if(!f)return'';return `<li><div><b>${esc(f.name)}</b><div class="muted">${fr(it.q)} × ${esc(f.unit)}</div></div><div class="nums">${fmt(f.kcal*it.q)} קק״ל<br><span class="muted">${r1(f.prot*it.q)} ג׳ חלבון</span></div><button class="x" data-r="${i}" aria-label="הסרה">✕</button></li>`}).join(''):'<li class="muted">אין עדיין מצרכים.</li>';
+const t=totals(rec),s=Math.max(1,+$('rserv').value||1);
+$('rsum').innerHTML=`<div>כל המתכון<b>${fmt(t.k)}</b><span class="muted">קק״ל · ${r1(t.p)} ג׳ חלבון</span></div><div>מנה אחת<b>${fmt(t.k/s)}</b><span class="muted">קק״ל · ${r1(t.p/s)} ג׳ חלבון</span></div>`;LS.set('recipe',rec)}
+$('rf').onsubmit=e=>{e.preventDefault();rec.push({f:$('rfo').value,q:+$('rq').value});renderRec()};
+$('rlist').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;rec.splice(+b.dataset.r,1);renderRec()};
+$('rserv').oninput=renderRec;
+function saveRecipe(){const name=$('rname').value.trim();if(!name){$('rmsg').textContent='צריך לתת למתכון שם.';return null}if(!rec.length){$('rmsg').textContent='צריך להוסיף לפחות מצרך אחד.';return null}
+const t=totals(rec),s=Math.max(1,+$('rserv').value||1);const f={id:'u'+Date.now(),name,unit:'מנה',kcal:Math.round(t.k/s),prot:r1(t.p/s),cat:'m'};custom.push(f);saveCustom();rec=[];$('rname').value='';$('rserv').value=1;renderRec();$('rmsg').textContent=`"${name}" נשמר בקבוצה "מתכונים שלי".`;return f}
+$('rsave').onclick=()=>saveRecipe();
+$('radd').onclick=()=>{const f=saveRecipe();if(f){addItem(f.id,1,false);$('rmsg').textContent+=' מנה אחת נוספה להיום.'}};
+
+$('gw').innerHTML=Object.keys(WK).map(k=>`<option value="${k}">אימון ${k} – ${WK[k][0]}</option>`).join('');
+function renderGym(){const k=BYDAY[pd(cur).getDay()];if(!renderGym.touched)$('gw').value=k||'A';$('gtitle').textContent=k?`האימון של ${cur===TODAY?'היום':'היום הזה'}: אימון ${k}`:'היום יום מנוחה – אפשר לבחור אימון';
+const w=$('gw').value;$('exl').innerHTML=WK[w][1].map(([n,s,q])=>{const id=w+':'+n,ok=day.ex.includes(id);return `<li class="${ok?'ok':''}"><input type="checkbox" data-e="${esc(id)}" ${ok?'checked':''} aria-label="${esc(n)}"><div><b>${n}</b><div class="muted">${s}</div></div><a href="${yt(q)}" target="_blank" rel="noopener">ביוטיוב</a></li>`}).join('');
+$('gdone').textContent=day.done?'האימון סומן כבוצע – ביטול':'סיימתי את האימון'}
+$('gw').onchange=()=>{renderGym.touched=true;renderGym()};
+$('exl').onchange=e=>{const id=e.target.dataset.e;if(!id)return;day.ex=e.target.checked?[...day.ex,id]:day.ex.filter(x=>x!==id);saveDay();renderGym()};
+$('gdone').onclick=()=>{day.done=!day.done;saveDay();renderGym()};
+
+async function history(){const H={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('cut:d-')){const v=JSON.parse(localStorage.getItem(k));if(v&&v.date)H[v.date]=v}}}catch(e){}
+H[cur]=day;return H}
+async function renderProg(){const H=await history();const now=pd(TODAY);const ago=s=>Math.round((now-pd(s))/864e5);
+const avg=(a,b)=>{const w=Object.values(H).filter(v=>+v.weight>0&&ago(v.date)>=a&&ago(v.date)<=b).map(v=>+v.weight);return w.length?w.reduce((x,y)=>x+y,0)/w.length:null};
+const a1=avg(0,6),a0=avg(7,13);const wk=Object.values(H).filter(v=>ago(v.date)>=0&&ago(v.date)<=6);
+const pAvg=wk.length?wk.reduce((s,v)=>s+totals(v.items||[]).p,0)/wk.length:0;const tw=wk.filter(v=>v.done).length;
+$('pbig').innerHTML=`<div>משקל ממוצע השבוע<b>${a1?r1(a1)+' ק״ג':'—'}</b><span class="muted">${a1&&a0?(a1-a0<=0?'ירידה של ':'עלייה של ')+r1(Math.abs(a1-a0))+' ק״ג משבוע שעבר':'צריך שקילות משני שבועות'}</span></div><div>אימונים ב־7 ימים<b>${tw} / 4</b></div><div>חלבון ממוצע ביום<b>${fmt(pAvg)} ג׳</b><span class="muted">יעד: 120</span></div>`;
+const rows=Object.keys(H).sort().reverse().slice(0,14);
+$('ptb').innerHTML=rows.map(d=>{const v=H[d],t=totals(v.items||[]);return `<tr><td>${pd(d).toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'numeric'})}</td><td>${fmt(t.k)}</td><td><div class="kb"><i style="width:${Math.min(100,t.k/T.kcal*100)}%"></i></div></td><td>${fmt(t.p)}</td><td>${v.steps?fmt(+v.steps):'—'}</td><td>${+v.weight>0?esc(v.weight):'—'}</td><td>${v.done?'✓':''}</td></tr>`}).join('')||'<tr><td colspan="7" class="muted">עוד אין ימים רשומים.</td></tr>'}
+
+$('nav').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;for(const x of $('nav').children)x.setAttribute('aria-current',x===b);for(const s of document.querySelectorAll('main section'))s.hidden=s.id!==b.dataset.s;if(b.dataset.s==='prog')renderProg();scrollTo(0,0)};
+
+['aq','sq','rq'].forEach(i=>fillQty($(i)));
+custom=(LS.get('foods')||{}).list||[];rec=LS.get('recipe')||[];
+buildSelects();$('sf').value='chk';renderSwap();renderRec();
+openDay(TODAY);
+
+setSync('הנתונים נשמרים בטלפון');
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+$('bdl').onclick=()=>{const out={app:'shiri-cut',v:1,at:new Date().toISOString(),data:{}};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('cut:'))out.data[k]=localStorage.getItem(k)}}catch(e){}
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));a.download='gibui-chitov-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove();$('bmsg').textContent='הגיבוי ירד לטלפון.'};
+$('bup').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o||o.app!=='shiri-cut'||!o.data)throw 0;let n=0;for(const [k,v] of Object.entries(o.data)){if(k.startsWith('cut:')&&typeof v==='string'){localStorage.setItem(k,v);n++}}
+custom=(LS.get('foods')||{}).list||[];['af','sf','rfo'].forEach(i=>fillFoodSel($(i)));renderCustom();renderSwap();await openDay(cur);renderProg();$('bmsg').textContent='השחזור הצליח.'}catch(err){$('bmsg').textContent='הקובץ הזה לא נראה כמו גיבוי של האפליקציה.'}e.target.value=''};
+}
+</script>
+</body>
+</html>
