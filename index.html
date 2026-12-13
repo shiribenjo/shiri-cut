@@ -49,7 +49,7 @@ section[hidden],.card[hidden]{display:none}
 .top{padding:calc(8px + env(safe-area-inset-top)) 0 0}
 .hello{display:flex;justify-content:space-between;align-items:center}
 .hello h1{font-size:24px;line-height:1.1;margin:1px 0 0}
-.streak{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:18px;background:rgba(255,255,255,.85);font-size:13px;font-weight:500;color:#1F7F91;box-shadow:0 8px 16px -10px rgba(30,100,160,.6)}
+.streak{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:18px;background:rgba(255,255,255,.85);font-size:13px;font-weight:500;color:#1F7F91;box-shadow:0 8px 16px -10px rgba(30,100,160,.6)}
 .streak[hidden]{display:none}
 .goal .gl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
 .goal svg{display:block;width:100%;height:18px;margin:3px 0 1px}
@@ -71,7 +71,7 @@ section[hidden],.card[hidden]{display:none}
 </style>
 <div class="scr" id="scr">
 <header class="top"><div class="wrap">
-  <div class="hello"><div><div class="mut" style="display:flex;align-items:center;gap:2px"><button class="wkn" id="wkPrev" aria-label="שבוע קודם">›</button><span id="dlabel">היום</span><button class="wkn" id="wkNext" aria-label="שבוע הבא">‹</button></div><h1 id="greet">היי שירי</h1></div><div style="display:flex;align-items:center;gap:8px"><span class="streak" id="streak" hidden></span><button class="ava" id="openSet" aria-label="האזור האישי">ש</button></div></div>
+  <div class="hello"><div><div class="mut" style="display:flex;align-items:center;gap:2px;white-space:nowrap"><button class="wkn" id="wkPrev" aria-label="שבוע קודם">›</button><span id="dlabel">היום</span><button class="wkn" id="wkNext" aria-label="שבוע הבא">‹</button></div><h1 id="greet">היי שירי</h1></div><div style="display:flex;align-items:center;gap:8px"><span class="streak" id="streak" hidden></span><button class="ava" id="openSet" aria-label="האזור האישי">ש</button></div></div>
   <div class="strip" id="strip"></div>
 </div></header>
 
@@ -387,7 +387,7 @@ const cut=Math.round(320*pct);$('gwDone').setAttribute('d',cut>0?waveD(320-cut,3
 $('goalT').textContent='המטרה: '+g+' ק״ג';$('goalP').textContent=start&&now?Math.round(pct*100)+'% מהדרך':'';$('goalS').textContent=start?'התחלה '+r1(start):'עוד אין שקילה';$('goalN').textContent=now?'היום '+r1(now):'';$('goalG').textContent='יעד '+g}
 function streakDays(){const H=history();let d=today(),n=0;if(!(H[d]&&H[d].items&&H[d].items.length))d=addD(d,-1);while(H[d]&&H[d].items&&H[d].items.length){n++;d=addD(d,-1)}return n}
 function renderTop(){if($('wkNext'))$('wkNext').disabled=addD(cur,-pd(cur).getDay())>=addD(today(),-pd(today()).getDay());const sk=streakDays();$('streak').hidden=sk<2;$('streak').innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 2 3 4 0-3 0-5 0-7z"/></svg>'+sk+' ימים';renderGoal();const h=new Date().getHours();$('greet').textContent=(h<12?'בוקר טוב':h<18?'צהריים טובים':'ערב טוב')+', '+S.name;
-$('dlabel').textContent=cur===today()?'היום · '+pd(cur).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'}):pd(cur).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
+$('dlabel').textContent=(cur===today()?'היום · ':'')+pd(cur).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'numeric'});
 const H=history();const sun=addD(cur,-pd(cur).getDay());let h7=[];for(let i=0;i<7;i++)h7.push(addD(sun,i));
 $('strip').innerHTML=h7.map(d=>{const dd=pd(d);const has=H[d]&&H[d].items&&H[d].items.length;return `<button data-d="${d}" aria-pressed="${d===cur}"${d>today()?' disabled':''} class="${d===today()?'tod':''}"><small>${dd.toLocaleDateString('he-IL',{weekday:'narrow'})}</small><b>${dd.getDate()}</b><i class="${has?'on':''}"></i></button>`}).join('')}
 $('wkPrev').onclick=()=>{cur=addD(cur,-7);day=loadDay(cur);renderAll()};
@@ -603,7 +603,7 @@ const H=history(),ws=Object.values(H).filter(v=>+v.weight>0).sort((a,b)=>a.date<
 sheet('האזור האישי',`<div style="display:flex;align-items:center;gap:16px"><label class="ava" style="width:84px;height:84px;font-size:34px;cursor:pointer">${pic?`<img src="${pic.src}" alt="">`:esc((S.name||'ש')[0])}<input type="file" id="pp" accept="image/*" hidden></label><div><div style="font-family:var(--d);font-size:24px">${esc(S.name)}</div><div class="tiny">לחיצה על התמונה מחליפה אותה</div><div class="tiny" style="margin-top:4px">${days} ימים רשומים · ${sessions.length} אימונים${ws.length?' · משקל התחלה '+esc(ws[0].weight):''}</div></div></div>
 <h3 style="font-family:var(--d);font-weight:400;margin:18px 0 8px">מראה</h3><div class="themes"><button data-th="light" aria-pressed="${S.theme!=='deep'}"><span class="sw" style="background:linear-gradient(135deg,#FFFFFF,#CDE9FB)"></span>תכלת רך</button><button data-th="deep" aria-pressed="${S.theme==='deep'}"><span class="sw" style="background:radial-gradient(circle at 30% 20%,#145A7A,#061E30);box-shadow:inset 0 0 0 2px rgba(127,231,238,.5)"></span>עומק הים</button></div>
 <h3 style="font-family:var(--d);font-weight:400;margin:18px 0 8px">היעדים שלי</h3><form class="fgrid" id="sf">${fl.map(([k,n,t])=>`<label>${n}<input id="s_${k}" type="${t||'number'}" ${t?'':'inputmode="numeric"'} value="${esc(S[k])}"></label>`).join('')}<button class="btn full">שמירת היעדים</button></form>
-<h3 style="font-family:var(--d);font-weight:400;margin:18px 0 6px">גיבוי</h3><p class="tiny" style="margin:0 0 8px">כל הנתונים נשמרים בטלפון. כדאי להוריד גיבוי פעם בשבוע.</p><div class="row"><button class="btn" id="bdl">הורדת גיבוי</button><label class="btn soft" style="display:grid;place-items:center;cursor:pointer">שחזור<input type="file" id="bup" accept="application/json,.json" hidden></label></div><p class="msg" id="bmsg"></p><p class="tiny" style="text-align:center">גרסה 16</p>`,()=>{
+<h3 style="font-family:var(--d);font-weight:400;margin:18px 0 6px">גיבוי</h3><p class="tiny" style="margin:0 0 8px">כל הנתונים נשמרים בטלפון. כדאי להוריד גיבוי פעם בשבוע.</p><div class="row"><button class="btn" id="bdl">הורדת גיבוי</button><label class="btn soft" style="display:grid;place-items:center;cursor:pointer">שחזור<input type="file" id="bup" accept="application/json,.json" hidden></label></div><p class="msg" id="bmsg"></p><p class="tiny" style="text-align:center">גרסה 17</p>`,()=>{
 $('pp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await idb.put({id:'x-profile',date:today(),pose:'פרופיל',src:await toImg(f,400)});await drawAva();close();$('openSet').click()}catch(err){}};
 $('sf').onsubmit=e=>{e.preventDefault();fl.forEach(([k,,t])=>{const v=$('s_'+k).value;S[k]=t?(v.trim()||DEF[k]):(+v>0?+v:DEF[k])});LS.set('settings',S);close();renderAll();drawAva()};
 $('shB').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;LS.set('settings',S);applyTheme();$('shB').querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th===S.theme))});
