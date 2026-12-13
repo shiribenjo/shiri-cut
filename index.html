@@ -21,7 +21,7 @@ html{-webkit-text-size-adjust:100%}
 html{height:100%;touch-action:manipulation}
 *{touch-action:manipulation}
 body{margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(130% 55% at 85% 0%,#FFFFFF 0%,#E4F3FE 45%,#CFE7F8 100%) fixed var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;}
-.scr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:16px}
+.scr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:6px}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 input,select{font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);min-height:46px;width:100%}
@@ -46,14 +46,18 @@ section[hidden],.card[hidden]{display:none}
 <body>
 
 <style>
-.top{padding:calc(12px + env(safe-area-inset-top)) 0 2px}
+.top{padding:calc(8px + env(safe-area-inset-top)) 0 0}
 .hello{display:flex;justify-content:space-between;align-items:center}
 .hello h1{font-size:24px;line-height:1.1;margin:1px 0 0}
+.streak{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:18px;background:rgba(255,255,255,.85);font-size:13px;font-weight:500;color:#1F7F91;box-shadow:0 8px 16px -10px rgba(30,100,160,.6)}
+.streak[hidden]{display:none}
+.goal .gl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.goal svg{display:block;width:100%;height:18px;margin:3px 0 1px}
 .ava{width:46px;height:46px;border-radius:50%;flex:none;overflow:hidden;display:grid;place-items:center;font-family:var(--d);font-size:20px;background:linear-gradient(145deg,#FFFFFF,#E3F1FB);box-shadow:6px 8px 16px rgba(30,100,160,.22),-4px -4px 10px rgba(255,255,255,.9),0 0 0 3px #fff}
 .ava img{width:100%;height:100%;object-fit:cover}
 .gear{width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#FFFFFF,#E3F1FB);display:grid;place-items:center;box-shadow:6px 8px 16px rgba(30,100,160,.22),-4px -4px 10px rgba(255,255,255,.9)}
 .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
-.strip button{background:linear-gradient(180deg,#FFFFFF,#F1F8FE);border-radius:16px;padding:5px 0;text-align:center;min-height:52px;display:grid;line-height:1.2;box-shadow:inset 0 1px 0 #fff,0 8px 16px -8px rgba(30,100,160,.4)}
+.strip button{background:linear-gradient(180deg,#FFFFFF,#F1F8FE);border-radius:16px;padding:4px 0;text-align:center;min-height:48px;display:grid;line-height:1.2;box-shadow:inset 0 1px 0 #fff,0 8px 16px -8px rgba(30,100,160,.4)}
 .strip small{font-size:12px;color:var(--mut)}
 .strip b{font-size:17px;font-family:var(--d);font-weight:400}
 .strip button[aria-pressed=true]{background:linear-gradient(150deg,#3A424C,#07090B);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 18px -6px rgba(0,0,0,.45)}
@@ -63,7 +67,7 @@ section[hidden],.card[hidden]{display:none}
 </style>
 <div class="scr" id="scr">
 <header class="top"><div class="wrap">
-  <div class="hello"><div><div class="mut" id="dlabel">היום</div><h1 id="greet">היי שירי</h1></div><button class="ava" id="openSet" aria-label="האזור האישי">ש</button></div>
+  <div class="hello"><div><div class="mut" id="dlabel">היום</div><h1 id="greet">היי שירי</h1></div><div style="display:flex;align-items:center;gap:8px"><span class="streak" id="streak" hidden></span><button class="ava" id="openSet" aria-label="האזור האישי">ש</button></div></div>
   <div class="strip" id="strip"></div>
 </div></header>
 
@@ -71,21 +75,21 @@ section[hidden],.card[hidden]{display:none}
 
 <style>
 .hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
-.ring{width:132px;height:132px;position:relative}
-.ring .disc{position:absolute;inset:18px;border-radius:50%;background:linear-gradient(145deg,#FFFFFF,#E2F0FA);box-shadow:6px 8px 16px rgba(30,100,160,.22),-5px -5px 12px rgba(255,255,255,.95)}
+.ring{width:122px;height:122px;position:relative}
+.ring .disc{position:absolute;inset:17px;border-radius:50%;background:linear-gradient(145deg,#FFFFFF,#E2F0FA);box-shadow:6px 8px 16px rgba(30,100,160,.22),-5px -5px 12px rgba(255,255,255,.95)}
 .ring svg{position:relative;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 .ring circle{transition:stroke-dashoffset .6s}
 .ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:12px}
-.ring b{font-family:var(--d);font-weight:400;font-size:34px;line-height:1;text-shadow:0 2px 0 #fff,0 6px 12px rgba(30,100,160,.25)}
-.macros{display:grid;gap:7px}
-.mt{background:#EEF7FE;border-radius:14px;padding:6px 10px;box-shadow:inset 0 3px 7px rgba(30,100,160,.15),inset 0 -2px 0 rgba(255,255,255,.9)}
+.ring b{font-family:var(--d);font-weight:400;font-size:30px;line-height:1;text-shadow:0 2px 0 #fff,0 6px 12px rgba(30,100,160,.25)}
+.macros{display:grid;gap:5px}
+.mt{background:#EEF7FE;border-radius:14px;padding:4px 10px 5px;box-shadow:inset 0 3px 7px rgba(30,100,160,.15),inset 0 -2px 0 rgba(255,255,255,.9)}
 .mt .t{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--mut)}
 .mt b{font-family:var(--d);font-weight:400;font-size:17px;color:var(--ink)}
-.mt .bar{height:5px;margin-top:4px}
-.eat{display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid #E3EEF6;font-size:13px;color:var(--mut)}
+.mt .bar{height:5px;margin-top:3px}
+.eat{display:flex;justify-content:space-between;margin-top:8px;padding-top:6px;border-top:1px solid #E3EEF6;font-size:13px;color:var(--mut)}
 .eat b{font-family:var(--d);font-weight:400;font-size:16px;color:var(--ink)}
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.tri .card{padding:11px 12px;margin-top:12px}
+.tri .card{padding:10px 12px;margin-top:10px}
 .tri input{font-family:var(--d);font-size:19px;padding:4px 8px;min-height:38px;margin-top:2px}
 .segs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
 .segs button{height:18px;border-radius:6px;background:#E3F1FB;box-shadow:inset 0 2px 4px rgba(30,100,160,.18)}
@@ -95,13 +99,13 @@ section[hidden],.card[hidden]{display:none}
 .wk{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .dark{background:linear-gradient(150deg,#2B323B 0%,#0A0C0F 100%);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 40px -16px rgba(0,0,0,.55),0 6px 12px -4px rgba(0,0,0,.3)}
 .dark .mut{color:#C9D6DF}.dark .lbl{color:#B9DDF5;font-size:12px}
-.slim{padding:12px 14px!important;margin-top:12px!important}
+.slim{padding:11px 14px!important;margin-top:10px!important}
 .nm{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .plus{width:46px;height:46px;flex:none;border-radius:15px;display:grid;place-items:center;background:linear-gradient(180deg,#C6E8FF,#79C0EE);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 8px 16px -6px rgba(79,169,230,.6)}
 .tiny{font-size:12px;color:var(--mut)}
 </style>
 <section id="home">
-  <div class="card" style="margin-top:12px;padding:14px">
+  <div class="card" style="margin-top:10px;padding:12px 14px">
     <div class="hero">
       <div class="ring"><div class="disc"></div><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C4E8FF"/><stop offset="1" stop-color="#2A93DB"/></linearGradient></defs><circle cx="60" cy="60" r="52" fill="none" stroke="#DCEDF9" stroke-width="12"/><circle id="rg" cx="60" cy="60" r="52" fill="none" stroke="url(#rgg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="filter:drop-shadow(0 4px 6px rgba(42,147,219,.5))"/></svg><div class="c"><b id="left">0</b><span class="mut" id="leftl">נשארו</span></div></div>
       <div class="macros" id="macros"></div>
@@ -114,6 +118,7 @@ section[hidden],.card[hidden]{display:none}
     <div class="card"><span class="tiny">משקל בוקר</span><input id="weight" type="number" inputmode="decimal" step="0.1" min="0" placeholder="ק״ג" aria-label="משקל בוקר"><div class="tiny" id="wTrend" style="margin-top:4px"></div></div>
   </div>
   <div class="card dark slim"><div class="wk"><div><div class="lbl">האימון של היום</div><div style="font-family:var(--d);font-size:18px" id="wkT"></div><div class="mut" style="font-size:13px" id="wkS"></div></div><button class="btn blue" id="wkGo">התחלה</button></div></div>
+  <div class="card slim goal" id="goalC"><div class="gl" style="font-size:14px;color:var(--ink)"><span id="goalT">יעד משקל</span><b id="goalP" style="color:var(--acc);font-weight:500"></b></div><svg viewBox="0 0 320 22" preserveAspectRatio="none" aria-hidden="true"><path id="gwDone" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/><path id="gwLeft" fill="none" stroke="var(--line2)" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 6"/></svg><div class="gl"><span id="goalS"></span><span id="goalN"></span><span id="goalG"></span></div></div>
   <div class="card slim" id="nextC"><div class="nm"><div><span class="tiny" id="nextL">הארוחה הבאה</span><div style="font-family:var(--d);font-size:17px" id="nextN"></div><div class="tiny" id="nextK"></div></div><button class="plus" id="nextAdd" aria-label="הוספת הארוחה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
 </section>
 
@@ -254,6 +259,55 @@ nav .fab svg{width:26px;height:26px}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sh-h"><h2 id="shT"></h2><button class="x" id="shX" aria-label="סגירה">✕</button></div><div class="sh-b" id="shB"></div></div>
 <div class="rest" id="rest" hidden><b id="restT">1:30</b><span>מנוחה</span><button id="rest15">+15</button><button id="restSkip">דילוג</button></div>
 
+<style>
+:root{--line2:#D3E4EF}
+.themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.themes button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:var(--card);box-shadow:var(--sh);min-height:56px;font-weight:500}
+.themes button[aria-pressed=true]{outline:2.5px solid var(--acc)}
+.themes .sw{width:30px;height:30px;border-radius:50%;flex:none}
+:root[data-theme=deep]{color-scheme:dark;--bg:#061E30;--card:#0F2F47;--ink:#EAF8FB;--mut:#8FB7C9;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--acc:#7FE7EE;--sky:#0F3B57;--sky2:rgba(255,255,255,.07);--c:#4FC4D6;--f:#2A8EA8;--p:#EAF8FB;--sh:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px rgba(255,255,255,.06),0 18px 30px -18px rgba(0,0,0,.85)}
+[data-theme=deep] body{background:radial-gradient(120% 60% at 80% 0%,#145A7A 0%,#0A3550 45%,#061E30 100%) fixed #061E30}
+[data-theme=deep] .card,[data-theme=deep] .tools button,[data-theme=deep] .exc{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.03))}
+[data-theme=deep] .strip button{background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 16px -10px rgba(0,0,0,.8)}
+[data-theme=deep] .strip button[aria-pressed=true]{background:linear-gradient(180deg,#C8FBFF,#4FC4D6);color:#06263A;box-shadow:0 0 18px rgba(127,231,238,.45)}
+[data-theme=deep] .strip i{background:#7FE7EE}
+[data-theme=deep] .ava{background:rgba(255,255,255,.08);color:#7FE7EE;box-shadow:0 0 18px rgba(127,231,238,.25),0 0 0 1px rgba(127,231,238,.35)}
+[data-theme=deep] .streak{background:rgba(127,231,238,.12);color:#7FE7EE;box-shadow:0 0 0 1px rgba(127,231,238,.3)}
+[data-theme=deep] .ring .disc{background:radial-gradient(circle at 35% 30%,#123F5C,#082A40);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 0 30px rgba(127,231,238,.12)}
+[data-theme=deep] .ring circle:first-of-type{stroke:rgba(255,255,255,.08)}
+[data-theme=deep] #rg{filter:drop-shadow(0 0 6px rgba(127,231,238,.8))!important}
+[data-theme=deep] .ring b{text-shadow:0 0 22px rgba(127,231,238,.45)}
+[data-theme=deep] .mt{background:rgba(255,255,255,.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+[data-theme=deep] .bar{background:rgba(255,255,255,.1);box-shadow:none}
+[data-theme=deep] .bar i{background:linear-gradient(90deg,#C8FBFF,#2BB7CC);box-shadow:0 0 8px rgba(127,231,238,.6)}
+[data-theme=deep] .eat{border-color:rgba(255,255,255,.08)}
+[data-theme=deep] .segs button{background:rgba(255,255,255,.08);box-shadow:none}
+[data-theme=deep] .segs button.on{background:linear-gradient(180deg,#C8FBFF,#2BB7CC);box-shadow:0 0 8px rgba(127,231,238,.5)}
+[data-theme=deep] .dark{background:#EAF8FB;color:#06263A;box-shadow:0 0 30px rgba(127,231,238,.22)}
+[data-theme=deep] .dark .mut{color:#2C5A6E}[data-theme=deep] .dark .lbl{color:#2C5A6E}
+[data-theme=deep] .btn{background:linear-gradient(180deg,#C8FBFF,#2BB7CC);color:#06263A;box-shadow:0 0 18px rgba(127,231,238,.35)}
+[data-theme=deep] .dark .btn{background:#06263A;color:#7FE7EE;box-shadow:none}
+[data-theme=deep] .btn.soft{background:rgba(255,255,255,.08);color:#EAF8FB;box-shadow:inset 0 0 0 1px rgba(127,231,238,.3)}
+[data-theme=deep] .plus{background:linear-gradient(180deg,#C8FBFF,#2BB7CC);box-shadow:0 0 18px rgba(127,231,238,.4)}
+[data-theme=deep] .goal{background:linear-gradient(135deg,rgba(127,231,238,.16),rgba(127,231,238,.04));box-shadow:0 0 0 1px rgba(127,231,238,.3),0 18px 30px -18px rgba(0,0,0,.8)}
+[data-theme=deep] nav{background:rgba(6,30,48,.82);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 20px 40px -12px rgba(0,0,0,.85);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+[data-theme=deep] nav button[aria-current=true] svg{background:rgba(127,231,238,.15);box-shadow:none;color:#7FE7EE}
+[data-theme=deep] nav .fab{background:linear-gradient(135deg,#C8FBFF,#2BB7CC);color:#06263A;box-shadow:0 0 22px rgba(127,231,238,.6)}
+[data-theme=deep] input,[data-theme=deep] select{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#EAF8FB}
+[data-theme=deep] .sheet{background:linear-gradient(180deg,#0E3550,#061E30);box-shadow:0 -20px 40px rgba(0,0,0,.6)}
+[data-theme=deep] .pick{background:#0F2F47}
+[data-theme=deep] .addm button{background:rgba(255,255,255,.07);box-shadow:none}
+[data-theme=deep] .chk{background:rgba(255,255,255,.08)}[data-theme=deep] .chk.on{background:linear-gradient(180deg,#C8FBFF,#2BB7CC);color:#06263A}
+[data-theme=deep] .rest{background:#EAF8FB;color:#06263A}[data-theme=deep] .rest button{background:#06263A;color:#7FE7EE}
+[data-theme=deep] .ba button{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+[data-theme=deep] .tag{background:rgba(127,231,238,.18)}
+[data-theme=deep] .filebtn{background:#7FE7EE;color:#06263A}
+[data-theme=deep] .lnk{color:#7FE7EE}
+[data-theme=deep] .btn.soft svg{stroke:#7FE7EE}
+[data-theme=deep] #rgg stop:first-child{stop-color:#C8FBFF}[data-theme=deep] #rgg stop:last-child{stop-color:#2BB7CC}
+[data-theme=deep] #fScan{background:rgba(255,255,255,.08)!important;box-shadow:0 0 0 1px rgba(127,231,238,.3)!important}
+[data-theme=deep] #fScan svg{stroke:#7FE7EE}
+</style>
 <script>
 {
 /* ---------- data ---------- */
@@ -286,7 +340,7 @@ B:['פלג גוף עליון',[X('לחיצת חזה במשקולות',4,8,10,'du
 C:['ישבן וירך אחורית',[X('דדליפט רומני',4,8,10,'romanian deadlift',[['דדליפט רומני במשקולות','dumbbell romanian deadlift']]),X('היפ ת׳ראסט',4,10,10,'hip thrust',[['גשר ישבן','glute bridge'],['היפ ת׳ראסט במכונה','hip thrust machine']],5),X('סטפ־אפ על ספסל',3,10,10,'dumbbell step up',[['לאנג׳ אחורה','reverse lunge']],1),X('כפיפת ברך בשכיבה',3,12,12,'lying leg curl',[['כפיפת ברך בישיבה','seated leg curl']]),X('הרחקת ירך במכונה',3,15,15,'hip abduction machine',[['הרחקה עם גומייה','banded hip abduction']]),X('הרמות רגליים בשכיבה',3,12,12,'lying leg raise',[['כפיפות בטן הפוכות','reverse crunch']],0)]],
 D:['עליון ובטן',[X('מתח בעזרה',4,8,10,'assisted pull up machine',[['פולי עליון','lat pulldown']]),X('לחיצת חזה בשיפוע חיובי',3,10,10,'incline dumbbell press',[['לחיצה בשיפוע במכונה','incline chest press machine']],1),X('חתירה במשקולת ביד אחת',3,10,10,'single arm dumbbell row',[['חתירה בכבל','seated cable row']],1),X('לחיצת ארנולד',3,10,10,'arnold press',[['לחיצת כתפיים במשקולות','dumbbell shoulder press']],1),X('פייס־פול',3,15,15,'face pull',[['פרפר אחורי','reverse pec deck']],1),X('דד באג',3,10,10,'dead bug exercise',[['פלאנק','plank']],0)]]};
 const BYDAY={0:'A',1:'B',3:'C',4:'D'};
-const DEF={name:'שירי',kcal:1400,p:120,c:150,f:35,free:200,steps:10000,water:8,rest:90};
+const DEF={name:'שירי',kcal:1400,p:120,c:150,f:35,free:200,steps:10000,water:8,rest:90,goal:'',theme:'light'};
 
 /* ---------- helpers ---------- */
 const $=id=>document.getElementById(id);
@@ -320,7 +374,15 @@ const slotNow=()=>{const h=new Date().getHours();return h<11?'b':h<16?'l':h<18?'
 function history(){const H={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('cut:d-')){const v=JSON.parse(localStorage.getItem(k));if(v&&v.date)H[v.date]=v}}}catch(e){}H[cur]=day;return H}
 
 /* ---------- header ---------- */
-function renderTop(){const h=new Date().getHours();$('greet').textContent=(h<12?'בוקר טוב':h<18?'צהריים טובים':'ערב טוב')+', '+S.name;
+function waveD(x0,x1){let d='';const step=20;for(let x=x0;x<x1;x+=step){const xe=Math.min(x1,x+step),mid=(x+xe)/2,up=Math.round(x/step)%2?17:5;d+=(d?'':'M'+x+' 11')+' Q'+mid+' '+up+' '+xe+' 11'}return d}
+function renderGoal(){const H=history();const ws=Object.values(H).filter(v=>+v.weight>0).sort((a,b)=>a.date<b.date?-1:1);const g=+S.goal;const c=$('goalC');
+if(!g){c.hidden=false;$('goalT').textContent='יעד משקל';$('goalP').textContent='';$('gwDone').setAttribute('d','');$('gwLeft').setAttribute('d',waveD(0,320));$('goalS').textContent='אפשר להגדיר יעד באזור האישי';$('goalN').textContent='';$('goalG').textContent='';return}
+c.hidden=false;const start=ws.length?+ws[0].weight:null,now=wAvg(0,6)||(ws.length?+ws[ws.length-1].weight:null);
+let pct=0;if(start&&now&&start!==g)pct=Math.max(0,Math.min(1,(start-now)/(start-g)));
+const cut=Math.round(320*pct);$('gwDone').setAttribute('d',cut>0?waveD(320-cut,320):'');$('gwLeft').setAttribute('d',waveD(0,320-cut));
+$('goalT').textContent='המטרה: '+g+' ק״ג';$('goalP').textContent=start&&now?Math.round(pct*100)+'% מהדרך':'';$('goalS').textContent=start?'התחלה '+r1(start):'עוד אין שקילה';$('goalN').textContent=now?'היום '+r1(now):'';$('goalG').textContent='יעד '+g}
+function streakDays(){const H=history();let d=today(),n=0;if(!(H[d]&&H[d].items&&H[d].items.length))d=addD(d,-1);while(H[d]&&H[d].items&&H[d].items.length){n++;d=addD(d,-1)}return n}
+function renderTop(){const sk=streakDays();$('streak').hidden=sk<2;$('streak').innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 2 3 4 0-3 0-5 0-7z"/></svg>'+sk+' ימים';renderGoal();const h=new Date().getHours();$('greet').textContent=(h<12?'בוקר טוב':h<18?'צהריים טובים':'ערב טוב')+', '+S.name;
 $('dlabel').textContent=cur===today()?'היום · '+pd(cur).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'}):pd(cur).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
 const H=history();let h7=[];for(let i=6;i>=0;i--)h7.push(addD(today(),-i));
 $('strip').innerHTML=h7.map(d=>{const dd=pd(d);const has=H[d]&&H[d].items&&H[d].items.length;return `<button data-d="${d}" aria-pressed="${d===cur}"><small>${dd.toLocaleDateString('he-IL',{weekday:'narrow'})}</small><b>${dd.getDate()}</b><i class="${has?'on':''}"></i></button>`}).join('')}
@@ -334,7 +396,7 @@ $('macros').innerHTML=[['חלבון',t.p,S.p,''],['פחמימה',t.c,S.c,'linear
 $('eaten').textContent=fmt(t.k);$('goal').textContent=fmt(S.kcal);const fl=S.free-t.free;$('freeL').textContent=fmt(fl);$('freeL').style.color=fl<0?'var(--warn)':'';
 $('cups').innerHTML=Array.from({length:S.water},(_,i)=>`<button data-w="${i}" class="${i<day.water?'on':''}" aria-label="כוס ${i+1}"></button>`).join('');$('waterT').innerHTML=day.water+'<span class="tiny"> / '+S.water+'</span>';renderNext();
 $('steps').value=day.steps||'';const st=+day.steps||0;$('stepsB').style.width=Math.min(100,st/S.steps*100)+'%';$('stepsT').textContent=st>=S.steps?'הגעת ליעד':'עוד '+fmt(S.steps-st);$('wTrend').textContent='';
-$('weight').value=day.weight||'';const a=wAvg(0,6),b=wAvg(7,13);$('wTrend').textContent=a&&b?(a<=b?'↓ ':'↑ ')+r1(Math.abs(a-b))+' מהשבוע שעבר':'ממוצע: '+(a?r1(a):'—');
+$('weight').value=day.weight||'';const a=wAvg(0,6),b=wAvg(7,13);$('wTrend').textContent=a&&b?(a<=b?'↓ ':'↑ ')+r1(Math.abs(a-b))+' בשבוע':'ממוצע '+(a?r1(a):'—');
 const k=BYDAY[pd(cur).getDay()];if(active){$('wkT').textContent='אימון '+active.w+' בעיצומו';$('wkS').textContent=WK[active.w][0];$('wkGo').textContent='המשך'}
 else if(day.done){$('wkT').textContent='האימון של היום בוצע';$('wkS').textContent='כל הכבוד';$('wkGo').textContent='לאימונים'}
 else if(k){$('wkT').textContent='אימון '+k+' · '+WK[k][0];$('wkS').textContent=WK[k][1].length+' תרגילים · כ־50 דקות';$('wkGo').textContent='התחלה'}
@@ -529,14 +591,16 @@ async function toImg(f,max){const img=new Image();img.src=URL.createObjectURL(f)
 $('baB').onclick=()=>{baSlot='x-before';$('baFile').click()};$('baA').onclick=()=>{baSlot='x-after';$('baFile').click()};
 $('baFile').onchange=async e=>{const f=e.target.files[0];if(!f||!baSlot)return;try{await idb.put({id:baSlot,date:today(),pose:baSlot==='x-before'?'לפני':'אחרי',src:await toImg(f,1000)});renderProg()}catch(err){}e.target.value=''};
 async function drawAva(){try{const p=(await idb.all()).find(x=>x.id==='x-profile');$('openSet').innerHTML=p?`<img src="${p.src}" alt="">`:esc((S.name||'ש').trim()[0]||'ש')}catch(e){$('openSet').textContent=(S.name||'ש')[0]}}
-$('openSet').onclick=async()=>{const fl=[['name','שם','text'],['kcal','קלוריות ביום'],['p','חלבון (ג׳)'],['c','פחמימה (ג׳)'],['f','שומן (ג׳)'],['free','קלוריות חופשיות'],['steps','צעדים ביום'],['water','כוסות מים'],['rest','מנוחה בין סטים (שנ׳)']];
+$('openSet').onclick=async()=>{const fl=[['name','שם','text'],['kcal','קלוריות ביום'],['p','חלבון (ג׳)'],['c','פחמימה (ג׳)'],['f','שומן (ג׳)'],['free','קלוריות חופשיות'],['steps','צעדים ביום'],['water','כוסות מים'],['rest','מנוחה בין סטים (שנ׳)'],['goal','משקל יעד (ק״ג)']];
 let pic=null;try{pic=(await idb.all()).find(x=>x.id==='x-profile')}catch(e){}
 const H=history(),ws=Object.values(H).filter(v=>+v.weight>0).sort((a,b)=>a.date<b.date?-1:1);const days=Object.values(H).filter(v=>v.items&&v.items.length).length;
 sheet('האזור האישי',`<div style="display:flex;align-items:center;gap:16px"><label class="ava" style="width:84px;height:84px;font-size:34px;cursor:pointer">${pic?`<img src="${pic.src}" alt="">`:esc((S.name||'ש')[0])}<input type="file" id="pp" accept="image/*" hidden></label><div><div style="font-family:var(--d);font-size:24px">${esc(S.name)}</div><div class="tiny">לחיצה על התמונה מחליפה אותה</div><div class="tiny" style="margin-top:4px">${days} ימים רשומים · ${sessions.length} אימונים${ws.length?' · משקל התחלה '+esc(ws[0].weight):''}</div></div></div>
+<h3 style="font-family:var(--d);font-weight:400;margin:18px 0 8px">מראה</h3><div class="themes"><button data-th="light" aria-pressed="${S.theme!=='deep'}"><span class="sw" style="background:linear-gradient(135deg,#FFFFFF,#CDE9FB)"></span>תכלת רך</button><button data-th="deep" aria-pressed="${S.theme==='deep'}"><span class="sw" style="background:radial-gradient(circle at 30% 20%,#145A7A,#061E30);box-shadow:inset 0 0 0 2px rgba(127,231,238,.5)"></span>עומק הים</button></div>
 <h3 style="font-family:var(--d);font-weight:400;margin:18px 0 8px">היעדים שלי</h3><form class="fgrid" id="sf">${fl.map(([k,n,t])=>`<label>${n}<input id="s_${k}" type="${t||'number'}" ${t?'':'inputmode="numeric"'} value="${esc(S[k])}"></label>`).join('')}<button class="btn full">שמירת היעדים</button></form>
-<h3 style="font-family:var(--d);font-weight:400;margin:18px 0 6px">גיבוי</h3><p class="tiny" style="margin:0 0 8px">כל הנתונים נשמרים בטלפון. כדאי להוריד גיבוי פעם בשבוע.</p><div class="row"><button class="btn" id="bdl">הורדת גיבוי</button><label class="btn soft" style="display:grid;place-items:center;cursor:pointer">שחזור<input type="file" id="bup" accept="application/json,.json" hidden></label></div><p class="msg" id="bmsg"></p><p class="tiny" style="text-align:center">גרסה 14</p>`,()=>{
+<h3 style="font-family:var(--d);font-weight:400;margin:18px 0 6px">גיבוי</h3><p class="tiny" style="margin:0 0 8px">כל הנתונים נשמרים בטלפון. כדאי להוריד גיבוי פעם בשבוע.</p><div class="row"><button class="btn" id="bdl">הורדת גיבוי</button><label class="btn soft" style="display:grid;place-items:center;cursor:pointer">שחזור<input type="file" id="bup" accept="application/json,.json" hidden></label></div><p class="msg" id="bmsg"></p><p class="tiny" style="text-align:center">גרסה 15</p>`,()=>{
 $('pp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await idb.put({id:'x-profile',date:today(),pose:'פרופיל',src:await toImg(f,400)});await drawAva();close();$('openSet').click()}catch(err){}};
 $('sf').onsubmit=e=>{e.preventDefault();fl.forEach(([k,,t])=>{const v=$('s_'+k).value;S[k]=t?(v.trim()||DEF[k]):(+v>0?+v:DEF[k])});LS.set('settings',S);close();renderAll();drawAva()};
+$('shB').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;LS.set('settings',S);applyTheme();$('shB').querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th===S.theme))});
 $('bdl').onclick=backup;$('bup').onchange=restore})};
 
 /* ---------- nav ---------- */
@@ -545,7 +609,8 @@ $('nav').onclick=e=>{const b=e.target.closest('[data-s]');if(b)go(b.dataset.s)};
 function renderAll(){renderTop();renderHome();renderDiary();if(!$('gym').hidden)renderGym();if(!$('prog').hidden)renderProg()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur!==today()&&!day.items.length){cur=today();day=loadDay(cur);renderAll()}});
 
-day=loadDay(cur);renderAll();drawAva();
+function applyTheme(){document.documentElement.dataset.theme=S.theme==='deep'?'deep':'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',S.theme==='deep'?'#0A3550':'#cde9fb')}
+applyTheme();day=loadDay(cur);renderAll();drawAva();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
 let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}});
