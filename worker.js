@@ -9,6 +9,11 @@ Read the label and return ONLY JSON in this exact shape:
 - Values are per 100 g or 100 ml (the "ל-100 גרם" column). If energy is only in kJ, convert to kcal (divide by 4.184).
 - "serving": the serving size if printed ("מנה"), else nulls.
 - Use null for anything unreadable. No text outside the JSON.`,
+  food: `Give typical nutrition values for this food or dish as commonly eaten in Israel: "{T}".
+Return ONLY JSON in this exact shape:
+{"name": string, "unit": string, "grams": number, "kcal": number, "protein": number, "carbs": number, "fat": number}
+- "name": the Hebrew name. "unit": ONE typical Hebrew household serving (e.g. "פלפל בינוני", "כוס", "פרוסה", "מנה").
+- Values are for that ONE serving. Be realistic. No text outside the JSON.`,
   meal: `This photo shows a meal or food. Identify each separate food item and estimate a realistic portion size.
 Return ONLY JSON in this exact shape:
 {"items": [{"name": string, "amount": string, "grams": number, "kcal": number, "protein": number, "carbs": number, "fat": number}]}
@@ -28,9 +33,17 @@ async function ai(request, env) {
   try { body = await request.json(); } catch { return json({ error: 'bad' }, 400); }
   const kind = body && body.kind;
   const image = body && body.image;
-  if (!PROMPTS[kind] || typeof image !== 'string' || image.length > 4_000_000) return json({ error: 'bad' }, 400);
+  let parts;
+  if (kind === 'food') {
+    const text = String((body && body.text) || '').replace(/["\n\r]/g, ' ').trim().slice(0, 80);
+    if (!text) return json({ error: 'bad' }, 400);
+    parts = [{ text: PROMPTS.food.replace('{T}', text) }];
+  } else {
+    if (!PROMPTS[kind] || typeof image !== 'string' || image.length > 4_000_000) return json({ error: 'bad' }, 400);
+    parts = [{ text: PROMPTS[kind] }, { inline_data: { mime_type: 'image/jpeg', data: image } }];
+  }
   const payload = {
-    contents: [{ parts: [{ text: PROMPTS[kind] }, { inline_data: { mime_type: 'image/jpeg', data: image } }] }],
+    contents: [{ parts }],
     generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
   };
   let last = 'fail';
