@@ -228,6 +228,8 @@ nav .fab svg{width:26px;height:26px}
 .scrim{position:fixed;inset:0;background:#0006;z-index:10;display:none}
 .sheet{position:fixed;inset-inline:0;bottom:0;max-width:560px;margin:0 auto;background:linear-gradient(180deg,#F7FBFE,#E8F4FD);box-shadow:0 -20px 40px rgba(30,100,160,.25);border-radius:26px 26px 0 0;z-index:11;max-height:88vh;max-height:88dvh;display:none;flex-direction:column}
 .sheet.open,.scrim.open{display:flex}
+.sheet.tall{height:88vh;height:88dvh}
+.sheet{transition:bottom .15s,max-height .15s}
 .sh-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 8px;gap:10px}
 .sh-h h2{margin:0;font-size:20px}
 .sh-b{overflow-y:auto;padding:0 16px calc(20px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
@@ -348,8 +350,10 @@ $('fab').onclick=()=>addSheet(slotNow());
 
 /* ---------- sheet ---------- */
 let onClose=null;
-function sheet(title,html,after){$('shT').textContent=title;$('shB').innerHTML=html;$('sheet').classList.add('open');$('scrim').classList.add('open');$('shB').scrollTop=0;onClose=null;if(after)after()}
-function close(){$('sheet').classList.remove('open');$('scrim').classList.remove('open');if(onClose)onClose();onClose=null}
+function sheet(title,html,after){$('shT').textContent=title;$('shB').innerHTML=html;$('sheet').classList.add('open');$('scrim').classList.add('open');$('shB').scrollTop=0;onClose=null;if(after)after();fitSheet()}
+function fitSheet(){const vv=window.visualViewport,sh=$('sheet');if(!vv||!sh.classList.contains('open'))return;const kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));sh.style.bottom=kb+'px';sh.style.maxHeight=Math.round(vv.height-(kb?8:40))+'px';if(kb)sh.style.height=sh.style.maxHeight;else sh.style.height=''}
+if(window.visualViewport){visualViewport.addEventListener('resize',fitSheet);visualViewport.addEventListener('scroll',fitSheet)}
+function close(){$('sheet').classList.remove('tall');$('sheet').style.bottom='';$('sheet').style.maxHeight='';$('sheet').style.height='';$('sheet').classList.remove('open');$('scrim').classList.remove('open');if(onClose)onClose();onClose=null}
 $('shX').onclick=close;$('scrim').onclick=close;
 const macLine=(f,q)=>`<div class="mac"><span><b>${fmt(f.kcal*q)}</b> קק״ל</span><span>חלבון ${r1(f.p*q)}</span><span>פחמימה ${r1(f.c*q)}</span><span>שומן ${r1(f.f*q)}</span></div>`;
 
@@ -363,7 +367,7 @@ else for(const host of ['il','world']){const r=await fetch('https://'+host+'.ope
 const seen=new Set();return prods.map(offToFood).filter(f=>f&&!seen.has(f.id)&&seen.add(f.id)).slice(0,40)}
 function addSheet(m){let tab='plan',sel=null,q=1,meal=m,qs='',offRes=null,offBusy=false;
 const recents=()=>{const H=history(),cnt={};Object.values(H).forEach(v=>(v.items||[]).forEach(it=>{cnt[it.f]=(cnt[it.f]||0)+1}));return Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(F).filter(Boolean).slice(0,20)};
-sheet('הוספה ל'+SLOTS.find(s=>s[0]===m)[1],`<div class="row"><input id="fs" type="search" placeholder="חיפוש מזון, מוצר או ברקוד…" aria-label="חיפוש" style="flex:1"><button class="plus" id="fNew" aria-label="מזון חדש מהתווית" title="מזון חדש"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="chips" id="ftabs"></div><ul class="flist" id="fl"></ul><div id="pk"></div>`,()=>{
+$('sheet').classList.add('tall');sheet('הוספה ל'+SLOTS.find(s=>s[0]===m)[1],`<div class="row"><input id="fs" type="search" placeholder="חיפוש מזון, מוצר או ברקוד…" aria-label="חיפוש" style="flex:1"><button class="plus" id="fNew" aria-label="מזון חדש מהתווית" title="מזון חדש"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="chips" id="ftabs"></div><ul class="flist" id="fl"></ul><div id="pk"></div>`,()=>{
 const tabs=[['plan','התפריט שלי'],['rec','אחרונים'],...Object.keys(CAT).filter(c=>c!=='m'||custom.some(f=>f.cat==='m')).map(c=>[c,CAT[c]])];
 const draw=()=>{$('ftabs').innerHTML=qs?'':tabs.map(([k,n])=>`<button data-t="${k}" aria-pressed="${k===tab}">${n}</button>`).join('');let list;
 if(qs){const loc=all().filter(f=>f.name.includes(qs));const row=f=>`<li><button data-f="${esc(f.id)}"><span><b>${esc(f.name)}</b><div class="mut">${esc(f.unit)} · ${r1(f.p)} ג׳ חלבון</div></span><span class="kc">${fmt(f.kcal)}</span></button></li>`;
@@ -385,7 +389,7 @@ const pick=()=>{if(!sel){$('pk').innerHTML='';return}$('pk').innerHTML=`<div cla
 $('qm').onclick=()=>{q=Math.max(.25,q-.25);pick()};$('qp').onclick=()=>{q+=.25;pick()};$('qmeal').onchange=e=>{meal=e.target.value};
 $('qadd').onclick=()=>{day.items.push({f:sel.id,q,m:meal});saveDay();renderAll();$('qadd').textContent='נוסף ✓';sel=null;setTimeout(pick,700)};$('pk').scrollIntoView({block:'end'})};
 $('ftabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;draw()};
-$('fs').oninput=e=>{qs=e.target.value.trim();draw()};$('fNew').onclick=()=>customSheet();draw()})}
+$('fs').oninput=e=>{qs=e.target.value.trim();draw();$('shB').scrollTop=0};$('fs').onfocus=()=>setTimeout(fitSheet,300);$('fNew').onclick=()=>customSheet();draw()})}
 
 function swaps(f,q){const byP=f.cat==='p';return all().filter(g=>g.cat===f.cat&&g.id!==f.id&&(byP?g.p>0:g.kcal>0)).map(g=>{let n=byP?f.p*q/g.p:f.kcal*q/g.kcal;n=Math.max(.25,Math.round(n*4)/4);return{g,n}}).filter(x=>x.n<=10)}
 function itemSheet(i){const it=day.items[i],f=F(it.f);if(!f)return;let q=it.q;
@@ -487,7 +491,7 @@ let pic=null;try{pic=(await idb.all()).find(x=>x.id==='x-profile')}catch(e){}
 const H=history(),ws=Object.values(H).filter(v=>+v.weight>0).sort((a,b)=>a.date<b.date?-1:1);const days=Object.values(H).filter(v=>v.items&&v.items.length).length;
 sheet('האזור האישי',`<div style="display:flex;align-items:center;gap:16px"><label class="ava" style="width:84px;height:84px;font-size:34px;cursor:pointer">${pic?`<img src="${pic.src}" alt="">`:esc((S.name||'ש')[0])}<input type="file" id="pp" accept="image/*" hidden></label><div><div style="font-family:var(--d);font-size:24px">${esc(S.name)}</div><div class="tiny">לחיצה על התמונה מחליפה אותה</div><div class="tiny" style="margin-top:4px">${days} ימים רשומים · ${sessions.length} אימונים${ws.length?' · משקל התחלה '+esc(ws[0].weight):''}</div></div></div>
 <h3 style="font-family:var(--d);font-weight:400;margin:18px 0 8px">היעדים שלי</h3><form class="fgrid" id="sf">${fl.map(([k,n,t])=>`<label>${n}<input id="s_${k}" type="${t||'number'}" ${t?'':'inputmode="numeric"'} value="${esc(S[k])}"></label>`).join('')}<button class="btn full">שמירת היעדים</button></form>
-<h3 style="font-family:var(--d);font-weight:400;margin:18px 0 6px">גיבוי</h3><p class="tiny" style="margin:0 0 8px">כל הנתונים נשמרים בטלפון. כדאי להוריד גיבוי פעם בשבוע.</p><div class="row"><button class="btn" id="bdl">הורדת גיבוי</button><label class="btn soft" style="display:grid;place-items:center;cursor:pointer">שחזור<input type="file" id="bup" accept="application/json,.json" hidden></label></div><p class="msg" id="bmsg"></p><p class="tiny" style="text-align:center">גרסה 7</p>`,()=>{
+<h3 style="font-family:var(--d);font-weight:400;margin:18px 0 6px">גיבוי</h3><p class="tiny" style="margin:0 0 8px">כל הנתונים נשמרים בטלפון. כדאי להוריד גיבוי פעם בשבוע.</p><div class="row"><button class="btn" id="bdl">הורדת גיבוי</button><label class="btn soft" style="display:grid;place-items:center;cursor:pointer">שחזור<input type="file" id="bup" accept="application/json,.json" hidden></label></div><p class="msg" id="bmsg"></p><p class="tiny" style="text-align:center">גרסה 8</p>`,()=>{
 $('pp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await idb.put({id:'x-profile',date:today(),pose:'פרופיל',src:await toImg(f,400)});await drawAva();close();$('openSet').click()}catch(err){}};
 $('sf').onsubmit=e=>{e.preventDefault();fl.forEach(([k,,t])=>{const v=$('s_'+k).value;S[k]=t?(v.trim()||DEF[k]):(+v>0?+v:DEF[k])});LS.set('settings',S);close();renderAll();drawAva()};
 $('bdl').onclick=backup;$('bup').onchange=restore})};
